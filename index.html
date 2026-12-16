@@ -193,7 +193,7 @@ h1{text-align:center;font-size:22px;color:#f1e7c8;letter-spacing:.12em;padding:1
 .bdg{appearance:none;width:24px;height:24px;border-radius:50%;border:2px solid #7c6a3d;background:#cbbf9b;color:#7c6a3d;font:800 12px var(--font-display);cursor:pointer;padding:0;flex:none}
 .bdg[aria-pressed="true"]{background:linear-gradient(#e8c670,#b58a2c);color:#3b2a08;border-color:#7a5a12}
 .bdg:disabled{opacity:.35;cursor:not-allowed}
-.gc-lv{display:flex;justify-content:center;align-items:center;gap:10px;font:700 17px var(--font-display);color:#7a6a4a}
+.gc-hp{text-align:center;font:600 11px var(--font-body);color:#8a7a5a}.gc-lv{display:flex;justify-content:center;align-items:center;gap:10px;font:700 17px var(--font-display);color:#7a6a4a}
 .gc-lv button{appearance:none;border:0;background:none;color:#d9633a;font-size:15px;cursor:pointer;padding:2px 6px}
 .gc-pic{position:relative;height:150px;border:2px solid #8e7d57;border-radius:2px;background:linear-gradient(165deg,color-mix(in srgb,var(--c) 72%,#fff 0%),color-mix(in srgb,var(--c) 38%,#0d1a12));overflow:hidden}
 .gc-pic .wm{display:none}
@@ -285,32 +285,34 @@ h1{text-align:center;font-size:22px;color:#f1e7c8;letter-spacing:.12em;padding:1
 .swp{background:#cbbf9b;color:#5a4a2a;font-size:14px}.swp[aria-pressed="true"]{background:#3f7ccf;color:#fff;border-color:#2a5a9f}
 .gc.sel{outline:3px solid #3f7ccf;outline-offset:2px}.gc.over{outline:3px dashed #e8892a;outline-offset:2px}.gc-pic{cursor:grab}
 @media(max-width:640px){
-  body{padding-inline:10px;padding-block:14px 40px}
-  .panel{padding:12px 10px}
-  .editor{grid-template-columns:1fr;gap:14px}
-  .gc{padding:12px;gap:10px;border-radius:8px}
-  .gc-top{flex-wrap:nowrap;gap:6px}.gc-top .role{display:block;font-size:13px;padding:6px 8px}
-  .gc-name{flex:1 1 auto;order:0;font-size:22px;padding:7px 10px}
-  .bdg{width:30px;height:30px;font-size:13px}
-  .gc-lv{font-size:18px;gap:14px}
-  .gc-pic{height:230px;border-radius:6px}
-  .gc-pic .cp{width:42px;height:42px;font-size:22px}
-  .gc-pic .co{font-size:14px;padding:4px 9px}
-  .gc-pic .st{font-size:15px;left:8px;top:6px}
-  .dot{width:24px;height:24px}.gc-red{gap:10px}
-  .gc .gc-tb{font-size:17px;padding:11px 10px;min-height:48px;line-height:1.35;text-align:left}
-  .gc-x{font-size:22px;padding:0 10px}
-  .gc .gc-bk{font-size:15px;min-height:44px;padding:10px}
-  .gc-apt{padding:7px 9px}.gc-apt::before{display:block;font-size:13px}
-  .ap{height:36px;font-size:17px}
-  .gc-stats{padding:8px}.gc-stats .g4{grid-template-columns:1fr 1fr;gap:6px}
-  .sr{font-size:15px;padding:7px 6px}.sr .no{width:20px;height:20px;line-height:20px;font-size:12px}.sr em{display:block;font-size:13px}
-  .gc-stats .g2 button{font-size:14px;padding:8px}
-  .gc .ginfo{font-size:13px}
-  .trrow{gap:10px}.dia{width:52px;height:52px}.dia span{font-size:14px}
-  .advpill{font-size:19px;padding:7px 10px 7px 7px}
-  .gm-rep{padding:6px 10px 12px}.gm-rep h2{font-size:22px}
-  .rpbar{grid-template-columns:72px 1fr 30px}
+  body{padding-inline:6px;padding-block:10px 36px}
+  .panel{padding:10px 6px}
+  .editor{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  .gc{padding:5px 4px;gap:5px;border-radius:4px}
+  .gc-top{gap:2px}.gc-top .role{font-size:10px;padding:3px 2px;writing-mode:vertical-rl}
+  .gc-name{font-size:15px;padding:4px 5px}
+  .bdg{width:19px;height:19px;font-size:10px;border-width:1px}
+  .gc-lv{font-size:13px;gap:4px}.gc-lv button{font-size:11px;padding:1px 2px}
+  .gc-pic{height:112px}
+  .gc-pic .cp{width:24px;height:24px;font-size:14px}
+  .gc-pic .co{font-size:10px;padding:2px 4px}
+  .gc-pic .st{font-size:10px;left:3px;top:2px}
+  .dot{width:15px;height:15px;border-width:1px}.gc-red{gap:4px}
+  .gc .gc-tb{font-size:12.5px;padding:6px 4px;min-height:34px;line-height:1.25;text-align:left}
+  .gc-x{font-size:15px;padding:0 3px}
+  .gc .gc-bk{font-size:11px;min-height:32px;padding:5px 3px}
+  .gc-apt{padding:3px;gap:2px}.gc-apt::before{display:none}
+  .ap{height:24px;font-size:12px}
+  .gc-stats{padding:3px}.gc-stats .g4{grid-template-columns:1fr 1fr;gap:2px}
+  .sr{font-size:11px;padding:3px 2px;gap:2px}.sr .no{width:14px;height:14px;line-height:14px;font-size:9px}.sr em{font-size:9px}
+  .gc-stats .g2 button{font-size:10px;padding:4px 2px}
+  .gc .ginfo{font-size:10px}
+  .gc-more summary{font-size:11px}
+  .trrow{gap:8px}.dia{width:48px;height:48px}.dia span{font-size:13px}
+  .advpill{font-size:16px}
+  .gm-rep{padding:6px 8px 12px}.gm-rep h2{font-size:20px}
+  .rpbar{grid-template-columns:64px 1fr 28px}
+  .rptop{gap:8px}.rptop > div{flex:1 1 150px}
 }
 </style>
 
@@ -1894,7 +1896,7 @@ function bookOptions(j){
 const gcTac=(i,x)=>`<div class="gc-tac"><button type="button" class="pickbtn gc-tb" id="e-tb${i}${x}"></button><button type="button" class="gc-x" data-clr="${x}" title="清除（自動配）">⊗</button><select id="e-t${i}${x}" hidden></select></div>`;
 $('e-slots').innerHTML = [0,1,2].map(i=>`<div class="slotcard gc" data-i="${i}">
   <div class="gc-top"><span class="role">${i?'副<br>將':'主<br>將'}</span><button type="button" class="bdg swp" data-swap title="同另一個武將換位（或者拖住頭像掉去另一張卡）">⇄</button><button type="button" class="gc-name" id="e-gb${i}"></button><button type="button" class="bdg" id="e-dzb${i}" title="典藏 +10 點">典</button><button type="button" class="bdg" id="e-dyb${i}" title="動態 +10 點">動</button></div>
-  <div class="gc-lv"><button type="button" data-lv="1" aria-label="升級">▲</button><b id="e-lvt${i}">Lv50</b><button type="button" data-lv="-1" aria-label="降級">▼</button></div>
+  <div class="gc-hp">總兵力 10000</div><div class="gc-lv"><button type="button" data-lv="1" aria-label="升級">▲</button><b id="e-lvt${i}">Lv50</b><button type="button" data-lv="-1" aria-label="降級">▼</button></div>
   <div class="gc-pic" id="e-pic${i}" draggable="true" title="拖住呢個頭像掉去另一張卡就可以換位"></div>
   <div class="gc-red" id="e-redb${i}"></div>
   ${gcTac(i,'a')}${gcTac(i,'b')}
