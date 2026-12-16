@@ -535,11 +535,13 @@ let DOT_N = 0;
   ['青囊','陷陣營','乘敵不虞'].forEach(n=>P(n, t=>{ t.hl = []; })); }
 for(const k of ['瞋目橫矛','拓·瞋目橫矛']) if(T[k]) T[k].dl = [];
 /* 今季新增：精·錦帆軍／精·象兵（戰報實測文字）、機鑒先識、五謀臣 */
-T['精·錦帆軍'] = {...T['錦帆軍'], nm:'精·錦帆軍', dl:[['blade',64,1,0.5,1.5,null,2],['blade',130,1,1,1.5,null]], cl:[['潰逃',1,0.5,2,1.5,null],['潰逃',1,1,1,1.5,null]],
-  text:'將弓兵進階為氣蓋千夫的錦帆軍：對處於持續性狀態的武將造成的傷害提升10%，部隊普通攻擊時，有50%機率使目標進入潰逃狀態（傷害率64%，受武力影響），持續2回合；若目標已經潰逃則造成兵刃攻擊（傷害率130%）並恢復我軍兵力最低單體傷害量的30%兵力；若甘寧統領，觸發機率受最高屬性影響並提高友軍6%會心'};
+T['精·錦帆軍'] = {...T['錦帆軍'], nm:'精·錦帆軍', dl:[['blade',64,1,0.5,1.5,null,2],['blade',132,1,1,1.5,null]], cl:[['潰逃',1,0.5,2,1.5,null],['潰逃',1,1,1,1.5,null]],
+  text:'將弓兵進階為氣蓋千夫的錦帆軍：對處於持續性狀態的武將造成的傷害提升10%，部隊普通攻擊時，有50%機率使目標進入潰逃狀態（傷害率64%，受武力影響），持續2回合；若目標已經潰逃則造成兵刃攻擊（傷害率110%，勇武使該兵刃傷害提高20%）並恢復我軍兵力最低單體傷害量的30%兵力【改造：神射+勇武+趁危+救護】；若甘寧統領，觸發機率受最高屬性影響並提高友軍6%會心'};
 T['精·象兵'] = {...T['象兵'], nm:'精·象兵', text:'將騎兵進階為橫行無忌的象兵：將受到傷害的50%延後於3回合內逐步結算，且結算傷害降低50%，戰鬥將在第七回合結束，戰鬥後我軍立刻回覆所有傷兵；自身灼燒時，獲得50%群攻及混亂；若蠻族統領，部隊每多1名蠻族武將結算的傷害額外降低10%'};
-T['機鑒先識'] = {...T['暫避其鋒'], nm:'機鑒先識', ty:'指揮', rate:1, dl:[], hl:[], cl:[], text:'戰鬥開始時，使我軍武將獲得警戒狀態（2次）。【模擬：警戒未模擬】'};
-T['五謀臣'] = {...T['暫避其鋒'], nm:'五謀臣', ty:'指揮', rate:1, dl:[], hl:[], cl:[], text:'戰鬥中，我軍全體奇謀提高4.5%並獲得先攻狀態。【模擬：先攻持續回合數未知，暫設3回合】'};
+/* 假 c 折算移除：以下戰法靜態估值唔再用虛構增益/減傷數值（效果喺模擬入面按文字實作或未模擬） */
+for(const k of ['機鑑先識','暫避其鋒','臨危救主','靈機一動']) if(T[k]) T[k].c = [0,0,0,0,0,0];
+if(T['精·象兵']) T['精·象兵'].c = [0,0,0,0,0,0];
+T['五謀臣'] = {...T['暫避其鋒'], nm:'五謀臣', ty:'指揮', rate:1, dl:[], hl:[], cl:[], text:'戰鬥中，我軍全體奇謀提高4.5%並獲得先攻狀態。【模擬：先攻持續回合數未知，暫設3回合】', c:[0,0,0,0,0,0]};
 for(const k of ['神機莫測','拓·神機莫測']) if(T[k]){ T[k].dl = []; T[k].cl = []; }
 T['無雙飛將'] = {ty:'主動',rate:0.55,cat:'控制',nm:'無雙飛將',text:'呂布依次與敵軍三人決鬥（互相普攻 1 次，無視繳械、震懾，呂布率先出手）且敵方決鬥時無法觸發突擊戰法。【軍師技「紅顏惑心」專用】',kind:'一般',learn:false,sd:'武力',c:[0,0,0,0,0,0],prep:0,fi:1,dl:[],hl:[],cl:[],cp:[]};
 /* 兵種適性（騎盾弓槍器 順序，S>A>B>C） */
@@ -559,9 +561,10 @@ const CAMPCOL = {蜀:'--shu',魏:'--wei',吳:'--wu',群:'--qun',漢:'--han'};
 const IMG={"SP·呂蒙":"https://cloud.lingxigames.com/2022/12/6/784810408878469120.png","SP·周瑜":"https://cloud.lingxigames.com/2022/12/6/784810303848902658.png","SP·朱儁":"https://cloud.lingxigames.com/2022/12/6/784810499345412101.png","SP·荀彧":"https://cloud.lingxigames.com/2022/12/6/784754556276502534.png","SP·袁紹":"https://image.aligames.com/s/y9s/g/2020/8/27/483688427475199495.png","SP·諸葛亮":"https://cloud.lingxigames.com/2022/12/6/784809813576708100.png","SP·郭嘉":"https://cloud.lingxigames.com/2022/12/6/784809234725007369.png","嚴顏":"https://image.aligames.com/s/y9s/g/2020/5/15/445977751685445640.png","樂進":"https://image.aligames.com/s/y9s/g/2020/5/15/445977755409987593.png","于吉":"https://image.aligames.com/s/y9s/g/2020/5/15/445977740729923589.png","于禁":"https://image.aligames.com/s/y9s/g/2020/5/15/445977758480218120.png","伊籍":"https://cloud.lingxigames.com/2022/12/6/784810090916671491.png","兀突骨":"https://image.aligames.com/s/y9s/g/2020/5/15/445977746144770056.png","公孫瓚":"https://image.aligames.com/s/y9s/g/2020/5/15/445977759834978312.png","關興":"https://cloud.lingxigames.com/2022/12/6/784809981365645315.png","關羽":"https://image.aligames.com/s/y9s/g/2020/5/15/445977747101071367.png","關銀屏":"https://image.aligames.com/s/y9s/g/2020/8/27/483687924246799876.png","典韋":"https://image.aligames.com/s/y9s/g/2020/5/15/445977741065467910.png","凌統":"https://image.aligames.com/s/y9s/g/2020/5/15/445977742688663553.png","劉備":"https://image.aligames.com/s/y9s/g/2020/5/15/445977755938469896.png","華佗":"https://image.aligames.com/s/y9s/g/2020/5/15/445977748787181570.png","華雄":"https://image.aligames.com/s/y9s/g/2020/5/15/445977760858388487.png","司馬徽":"https://image.aligames.com/s/y9s/g/2020/5/15/445977756831856642.png","司馬懿":"https://image.aligames.com/s/y9s/g/2020/5/15/445977739572295689.png","呂布":"https://image.aligames.com/s/y9s/g/2020/5/15/445977755133163528.png","呂玲綺":"https://image.aligames.com/s/y9s/g/2020/5/15/445977758211782664.png","呂蒙":"https://image.aligames.com/s/y9s/g/2020/5/15/445977760489289732.png","周泰":"https://image.aligames.com/s/y9s/g/2020/5/15/445977737043130368.png","周瑜":"https://image.aligames.com/s/y9s/g/2020/5/15/445977747671496710.png","夏侯惇":"https://image.aligames.com/s/y9s/g/2020/5/15/445977738204952576.png","夏侯淵":"https://image.aligames.com/s/y9s/g/2020/5/15/445977759570737156.png","大喬":"https://image.aligames.com/s/y9s/g/2020/5/15/445977741598144516.png","太史慈":"https://image.aligames.com/s/y9s/g/2020/5/15/445977759017089031.png","姜維":"https://image.aligames.com/s/y9s/g/2020/5/15/445977747973486597.png","孫堅":"https://image.aligames.com/s/y9s/g/2020/5/15/445977751962269697.png","孫尚香":"https://image.aligames.com/s/y9s/g/2020/5/15/445977751077271561.png","孫權":"https://image.aligames.com/s/y9s/g/2020/5/15/445977753900038144.png","孫策":"https://image.aligames.com/s/y9s/g/2020/5/15/445977739861702662.png","孟獲":"https://image.aligames.com/s/y9s/g/2020/5/15/445977737861019655.png","小喬":"https://image.aligames.com/s/y9s/g/2020/5/15/445977750523623432.png","左慈":"https://image.aligames.com/s/y9s/g/2020/5/15/445977743590438914.png","龐德":"https://image.aligames.com/s/y9s/g/2020/5/15/445977738481776643.png","龐統":"https://image.aligames.com/s/y9s/g/2020/5/15/445977757658134529.png","張姬":"https://image.aligames.com/s/y9s/g/2020/5/15/445977743871457280.png","張春華":"https://image.aligames.com/s/y9s/g/2020/5/15/445977746715195401.png","張昭":"https://image.aligames.com/s/y9s/g/2020/5/15/445977752532695043.png","張紘":"https://image.aligames.com/s/y9s/g/2020/5/15/445977742952904709.png","張苞":"https://cloud.lingxigames.com/2022/12/6/784809908367978502.png","張角":"https://image.aligames.com/s/y9s/g/2020/5/15/445977743259088901.png","張讓":"https://cloud.lingxigames.com/2022/12/6/784811838985138181.png","張遼":"https://image.aligames.com/s/y9s/g/2020/5/15/445977750792058889.png","張郃":"https://image.aligames.com/s/y9s/g/2020/5/15/445977754780841989.png","張飛":"https://image.aligames.com/s/y9s/g/2020/5/15/445977741329709059.png","徐庶":"https://image.aligames.com/s/y9s/g/2020/5/15/445977753094731784.png","徐晃":"https://image.aligames.com/s/y9s/g/2020/5/15/445977756269819910.png","文醜":"https://image.aligames.com/s/y9s/g/2020/5/15/445977762586441734.png","曹丕":"https://image.aligames.com/s/y9s/g/2020/5/15/445977763161061383.png","曹仁":"https://image.aligames.com/s/y9s/g/2020/5/15/445977742407645193.png","曹操":"https://image.aligames.com/s/y9s/g/2020/5/15/445977754491435012.png","曹植":"https://image.aligames.com/s/y9s/g/2020/5/15/445977745880528896.png","曹純":"https://image.aligames.com/s/y9s/g/2020/5/15/445977739031230472.png","木鹿大王":"https://image.aligames.com/s/y9s/g/2020/5/15/445977760216659972.png","朵思大王":"https://cloud.lingxigames.com/2022/12/6/784811687553986561.png","李儒":"https://image.aligames.com/s/y9s/g/2020/5/15/445977739303860231.png","沮授":"https://cloud.lingxigames.com/2022/12/6/784811781602865152.png","法正":"https://image.aligames.com/s/y9s/g/2020/5/15/445977741883357191.png","滿寵":"https://cloud.lingxigames.com/2022/12/6/784809490065846279.png","王元姬":"https://cloud.lingxigames.com/2022/12/6/784809726624591881.png","王雙":"https://cloud.lingxigames.com/2022/12/6/784809594680176648.png","王平":"https://image.aligames.com/s/y9s/g/2020/5/15/445977762318006272.png","甄姬":"https://image.aligames.com/s/y9s/g/2020/5/15/445977744194418693.png","甘寧":"https://image.aligames.com/s/y9s/g/2020/5/15/445977740130138116.png","田豐":"https://image.aligames.com/s/y9s/g/2020/5/15/445977746421594115.png","祝融夫人":"https://image.aligames.com/s/y9s/g/2020/5/15/445977756555032583.png","程昱":"https://image.aligames.com/s/y9s/g/2020/5/15/445977749672179714.png","程普":"https://image.aligames.com/s/y9s/g/2020/5/15/445977749953198080.png","荀彧":"https://image.aligames.com/s/y9s/g/2020/5/15/445977738758600706.png","荀攸":"https://image.aligames.com/s/y9s/g/2020/5/15/445977748258699271.png","董卓":"https://image.aligames.com/s/y9s/g/2020/5/15/445977761902770180.png","董白":"https://cloud.lingxigames.com/2022/12/6/784811996573528065.png","蔣琬":"https://image.aligames.com/s/y9s/g/2020/5/15/445977755678423047.png","蔡文姬":"https://image.aligames.com/s/y9s/g/2020/5/15/445977748527134729.png","蔡邕":"https://image.aligames.com/s/y9s/g/2020/8/27/483687923940615686.png","袁術":"https://image.aligames.com/s/y9s/g/2020/5/15/445977757381310467.png","袁紹":"https://cloud.lingxigames.com/2022/3/8/685821803988447240.png","許攸":"https://cloud.lingxigames.com/2022/12/6/784811574341332996.png","許褚":"https://image.aligames.com/s/y9s/g/2020/5/15/445977745024890887.png","諸葛亮":"https://image.aligames.com/s/y9s/g/2020/5/15/445977752264259584.png","貂蟬":"https://image.aligames.com/s/y9s/g/2020/5/15/445977750225827841.png","賈詡":"https://image.aligames.com/s/y9s/g/2020/5/15/445977762884237318.png","趙雲":"https://image.aligames.com/s/y9s/g/2020/5/15/445977745586927618.png","鄧艾":"https://image.aligames.com/s/y9s/g/2020/5/15/445977754218805249.png","鄒氏":"https://cloud.lingxigames.com/2022/12/6/784811913274650632.png","郝昭":"https://image.aligames.com/s/y9s/g/2020/5/15/445977761143601161.png","郭嘉":"https://image.aligames.com/s/y9s/g/2020/5/15/445977757108680704.png","鍾會":"https://image.aligames.com/s/y9s/g/2020/5/15/445977758744459269.png","陸抗":"https://image.aligames.com/s/y9s/g/2020/5/15/445977752809519111.png","陸遜":"https://image.aligames.com/s/y9s/g/2020/5/15/445977761634334729.png","陳到":"https://image.aligames.com/s/y9s/g/2020/5/15/445977753631602693.png","陳宮":"https://image.aligames.com/s/y9s/g/2020/5/15/445977753358972928.png","陳群":"https://image.aligames.com/s/y9s/g/2020/5/15/445977747382089736.png","顏良":"https://image.aligames.com/s/y9s/g/2020/5/15/445977744748066822.png","馬雲祿":"https://image.aligames.com/s/y9s/g/2020/5/15/445977757934958596.png","馬騰":"https://image.aligames.com/s/y9s/g/2020/5/15/445977759285524482.png","馬超":"https://image.aligames.com/s/y9s/g/2020/5/15/445977751349901314.png","高覽":"https://image.aligames.com/s/y9s/g/2020/5/15/445977744475437059.png","高順":"https://image.aligames.com/s/y9s/g/2020/5/15/445977749080782850.png","魏延":"https://cloud.lingxigames.com/2022/12/6/784810208352989187.png","魯肅":"https://image.aligames.com/s/y9s/g/2020/5/15/445977740432128003.png","黃忠":"https://image.aligames.com/s/y9s/g/2020/5/15/445977749378578432.png","黃月英":"https://image.aligames.com/s/y9s/g/2020/5/15/445977763429496840.png","黃蓋":"https://image.aligames.com/s/y9s/g/2020/5/15/445977742147598345.png","40Y·呂布":"https://tqccl.pages.dev/heroes/40y-lu-bo.webp","朱桓":"https://tqccl.pages.dev/heroes/chu-hang.webp","周倉":"https://tqccl.pages.dev/heroes/chu-thuong.webp","朱儁":"https://tqccl.pages.dev/heroes/chu-tuan.webp","鍾繇":"https://tqccl.pages.dev/heroes/chung-do.webp","無雙甄姬":"https://tqccl.pages.dev/heroes/co-chan-co.webp","無雙朱然":"https://tqccl.pages.dev/heroes/co-chu-nhien.webp","無雙大喬":"https://tqccl.pages.dev/heroes/co-dai-kieu.webp","無雙呂玲綺":"https://tqccl.pages.dev/heroes/co-lu-linh-y.webp","無雙關平":"https://tqccl.pages.dev/heroes/co-quan-binh.webp","無雙曹丕":"https://tqccl.pages.dev/heroes/co-tao-phi.webp","無雙小喬":"https://tqccl.pages.dev/heroes/co-tieu-kieu.webp","無雙星彩":"https://tqccl.pages.dev/heroes/co-tinh-thai.webp","顧雍":"https://tqccl.pages.dev/heroes/co-ung.webp","丁奉":"https://tqccl.pages.dev/heroes/dinh-phung.webp","董允":"https://tqccl.pages.dev/heroes/dong-duan.webp","董襲":"https://tqccl.pages.dev/heroes/dong-tap.webp","楊修":"https://tqccl.pages.dev/heroes/duong-tu.webp","諸葛瑾":"https://tqccl.pages.dev/heroes/gia-cat-canh.webp","諸葛恪":"https://tqccl.pages.dev/heroes/gia-cat-khac.webp","簡雍":"https://tqccl.pages.dev/heroes/gian-ung.webp","何氏":"https://tqccl.pages.dev/heroes/ha-thi.webp","韓當":"https://tqccl.pages.dev/heroes/han-duong.webp","韓遂":"https://tqccl.pages.dev/heroes/han-toai.webp","胡車兒":"https://tqccl.pages.dev/heroes/ho-xa-nhi.webp","黃權":"https://tqccl.pages.dev/heroes/hoang-quyen.webp","孔融":"https://tqccl.pages.dev/heroes/khong-dung.webp","麴義":"https://tqccl.pages.dev/heroes/khuc-nghia.webp","紀靈":"https://tqccl.pages.dev/heroes/ky-linh.webp","廖化":"https://tqccl.pages.dev/heroes/lieu-hoa.webp","盧植":"https://tqccl.pages.dev/heroes/lo-thuc.webp","呂範":"https://tqccl.pages.dev/heroes/lu-pham.webp","劉表":"https://tqccl.pages.dev/heroes/luu-bieu.webp","劉曄":"https://tqccl.pages.dev/heroes/luu-diep.webp","劉封":"https://tqccl.pages.dev/heroes/luu-phong.webp","李典":"https://tqccl.pages.dev/heroes/ly-dien.webp","李嚴":"https://tqccl.pages.dev/heroes/ly-nghiem.webp","李傕":"https://tqccl.pages.dev/heroes/ly-quyet.webp","馬岱":"https://tqccl.pages.dev/heroes/ma-dai.webp","馬良":"https://tqccl.pages.dev/heroes/ma-luong.webp","馬鈞":"https://tqccl.pages.dev/heroes/ma-quan.webp","馬謖":"https://tqccl.pages.dev/heroes/ma-tac.webp","馬鐵":"https://tqccl.pages.dev/heroes/ma-thiet.webp","馬忠":"https://tqccl.pages.dev/heroes/ma-trung.webp","麋竺":"https://tqccl.pages.dev/heroes/my-truc.webp","潘璋":"https://tqccl.pages.dev/heroes/phan-chuong.webp","費禕":"https://tqccl.pages.dev/heroes/phi-y.webp","逢紀":"https://tqccl.pages.dev/heroes/phung-ky.webp","郭圖":"https://tqccl.pages.dev/heroes/quach-do.webp","郭淮":"https://tqccl.pages.dev/heroes/quach-hoai.webp","郭汜":"https://tqccl.pages.dev/heroes/quach-ty.webp","關平":"https://tqccl.pages.dev/heroes/quan-binh.webp","管亥":"https://tqccl.pages.dev/heroes/quan-hoi.webp","沙摩柯":"https://tqccl.pages.dev/heroes/sa-ma-kha.webp","SP·龐德":"https://tqccl.pages.dev/heroes/sp-bang-duc.webp","SP·步練師":"https://tqccl.pages.dev/heroes/sp-bo-luyen-su.webp","SP·典韋":"https://tqccl.pages.dev/heroes/sp-dien-vi.webp","SP·貂蟬":"https://tqccl.pages.dev/heroes/sp-dieu-thuyen.webp","SP·董卓":"https://tqccl.pages.dev/heroes/sp-dong-trac.webp","SP·黃月英":"https://tqccl.pages.dev/heroes/sp-hoang-nguyet-anh.webp","SP·皇甫嵩":"https://tqccl.pages.dev/heroes/sp-hoang-phu-tung.webp","SP·黃忠":"https://tqccl.pages.dev/heroes/sp-hoang-trung.webp","SP·許褚":"https://tqccl.pages.dev/heroes/sp-hua-chu.webp","SP·盧植":"https://tqccl.pages.dev/heroes/sp-lo-thuc.webp","SP·劉曄":"https://tqccl.pages.dev/heroes/sp-luu-diep.webp","SP·馬超":"https://tqccl.pages.dev/heroes/sp-ma-sieu.webp","SP·樂進":"https://tqccl.pages.dev/heroes/sp-nhac-tien.webp","SP·法正":"https://tqccl.pages.dev/heroes/sp-phap-chinh.webp","SP·關羽":"https://tqccl.pages.dev/heroes/sp-quan-vu.webp","SP·曹真":"https://tqccl.pages.dev/heroes/sp-tao-chan.webp","SP·曹操":"https://tqccl.pages.dev/heroes/sp-tao-thao.webp","SP·孫堅":"https://tqccl.pages.dev/heroes/sp-ton-kien.webp","SP·張寶":"https://tqccl.pages.dev/heroes/sp-truong-bao.webp","SP·張梁":"https://tqccl.pages.dev/heroes/sp-truong-luong.webp","臧霸":"https://tqccl.pages.dev/heroes/tang-ba.webp","曹彰":"https://tqccl.pages.dev/heroes/tao-chuong.webp","曹洪":"https://tqccl.pages.dev/heroes/tao-hong.webp","審配":"https://tqccl.pages.dev/heroes/tham-phoi.webp","陳琳":"https://tqccl.pages.dev/heroes/tran-lam.webp","陳武":"https://tqccl.pages.dev/heroes/tran-vo.webp","張魯":"https://tqccl.pages.dev/heroes/truong-lo.webp","張曼成":"https://tqccl.pages.dev/heroes/truong-man-thanh.webp","張任":"https://tqccl.pages.dev/heroes/truong-nham.webp","張繡":"https://tqccl.pages.dev/heroes/truong-tu.webp","張燕":"https://tqccl.pages.dev/heroes/truong-yen.webp","徐盛":"https://tqccl.pages.dev/heroes/tu-thinh.webp","蔣欽":"https://tqccl.pages.dev/heroes/tuong-kham.webp","文聘":"https://tqccl.pages.dev/heroes/van-sinh.webp","王異":"https://tqccl.pages.dev/heroes/vuong-di.webp","王朗":"https://tqccl.pages.dev/heroes/vuong-lang.webp","鮑信":"https://tqccl.pages.dev/heroes/bao-tin.webp","卞喜":"https://tqccl.pages.dev/heroes/bien-hy.webp","步騭":"https://tqccl.pages.dev/heroes/bo-chat.webp","步練師":"https://tqccl.pages.dev/heroes/bo-luyen-su.webp","朱然":"https://tqccl.pages.dev/heroes/chu-nhien.webp","鄧芝":"https://tqccl.pages.dev/heroes/dang-chi.webp","陶謙":"https://tqccl.pages.dev/heroes/dao-khiem.webp","丁原":"https://tqccl.pages.dev/heroes/dinh-nguyen.webp","董昭":"https://tqccl.pages.dev/heroes/dong-chieu.webp","董厥":"https://tqccl.pages.dev/heroes/dong-quyet.webp","董承":"https://tqccl.pages.dev/heroes/dong-thua.webp","遊騎":"https://tqccl.pages.dev/heroes/du-ky.webp","諸葛瞻":"https://tqccl.pages.dev/heroes/gia-cat-chiem.webp","夏侯恩":"https://tqccl.pages.dev/heroes/ha-hau-an.webp","何進":"https://tqccl.pages.dev/heroes/ha-tien.webp","闞澤":"https://tqccl.pages.dev/heroes/ham-trach.webp","胡質":"https://tqccl.pages.dev/heroes/ho-chat.webp","華歆":"https://tqccl.pages.dev/heroes/hoa-ham.webp","皇甫嵩":"https://tqccl.pages.dev/heroes/hoang-phu-tung.webp","許貢":"https://tqccl.pages.dev/heroes/hua-cong.webp","向朗":"https://tqccl.pages.dev/heroes/huong-lang.webp","向寵":"https://tqccl.pages.dev/heroes/huong-sung.webp","孔伷":"https://tqccl.pages.dev/heroes/khong-tru.webp","呂虔":"https://tqccl.pages.dev/heroes/lu-kien.webp","劉巴":"https://tqccl.pages.dev/heroes/luu-ba.webp","劉璋":"https://tqccl.pages.dev/heroes/luu-chuong.webp","劉岱":"https://tqccl.pages.dev/heroes/luu-dai.webp","劉繇":"https://tqccl.pages.dev/heroes/luu-do.webp","劉虞":"https://tqccl.pages.dev/heroes/luu-ngu.webp","劉禪":"https://tqccl.pages.dev/heroes/luu-thien.webp","毛玠":"https://tqccl.pages.dev/heroes/mao-gioi.webp","糜芳":"https://tqccl.pages.dev/heroes/my-phuong.webp","嚴畯":"https://tqccl.pages.dev/heroes/nghiem-tuan.webp","吳懿":"https://tqccl.pages.dev/heroes/ngo-y.webp","虞翻":"https://tqccl.pages.dev/heroes/ngu-phien.webp","魏攸":"https://tqccl.pages.dev/heroes/nguy-du.webp","潘鳳":"https://tqccl.pages.dev/heroes/phan-phung.webp","潘濬":"https://tqccl.pages.dev/heroes/phan-tuan.webp","費詩":"https://tqccl.pages.dev/heroes/phi-thi.webp","傅士仁":"https://tqccl.pages.dev/heroes/pho-si-nhan.webp","軍士":"https://tqccl.pages.dev/heroes/quan-si.webp","曹真":"https://tqccl.pages.dev/heroes/tao-chan.webp","曹休":"https://tqccl.pages.dev/heroes/tao-huu.webp","曹昂":"https://tqccl.pages.dev/heroes/tao-ngang.webp","淳于瓊":"https://tqccl.pages.dev/heroes/thuan-vu-quynh.webp","譙周":"https://tqccl.pages.dev/heroes/tieu-chu.webp","全琮":"https://tqccl.pages.dev/heroes/toan-tong.webp","孫乾":"https://tqccl.pages.dev/heroes/ton-can.webp","孫皓":"https://tqccl.pages.dev/heroes/ton-hao.webp","孫靜":"https://tqccl.pages.dev/heroes/ton-tinh.webp","宋憲":"https://tqccl.pages.dev/heroes/tong-hien.webp","程秉":"https://tqccl.pages.dev/heroes/trinh-binh.webp","張寶":"https://tqccl.pages.dev/heroes/truong-bao-khan-vang.webp","張允":"https://tqccl.pages.dev/heroes/truong-doan.webp","張楊":"https://tqccl.pages.dev/heroes/truong-duong.webp","張梁":"https://tqccl.pages.dev/heroes/truong-luong.webp","張邈":"https://tqccl.pages.dev/heroes/truong-mac.webp","死士":"https://tqccl.pages.dev/heroes/tu-si.webp","衛城":"https://tqccl.pages.dev/heroes/ve-thanh.webp","王允":"https://tqccl.pages.dev/heroes/vuong-doan.webp","車冑":"https://tqccl.pages.dev/heroes/xa-tru.webp","糜竺":"https://tqccl.pages.dev/heroes/my-truc.webp","城衛":"https://tqccl.pages.dev/heroes/ve-thanh.webp"};
 const imgOf=g=>{ if(!g) return ''; const n=typeof g==='string'?g:g.d, b=typeof g==='string'?'':(g.b||'');
   return IMG[n]||IMG[b]||IMG[n.replace(/\[.*\]$/,'')]||IMG[n.replace(/^(SP|CO|40Y)·/,'')]||''; };
-const portrait=(g,cls='')=>{ const n=typeof g==='string'?g:g.d, camp=typeof g==='string'?'':g.camp, src=imgOf(g);
-  return src?`<img class="portrait ${cls}" src="${src}" alt="${esc(n)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=\'portrait fb ${cls}\' style=\'--c:var(${CAMPCOL[camp]||'--muted' })\'>${esc(n.replace(/^(SP|CO|40Y)·/,'')[0]||'?')}</span>'">`
-            :`<span class="portrait fb ${cls}" style="--c:var(${CAMPCOL[camp]||'--muted'})">${esc(n.replace(/^(SP|CO|40Y)·/,'')[0]||'?')}</span>`; };
+window.portraitFb = el => { const s = document.createElement('span'); s.className = el.dataset.fbCls || 'portrait fb'; s.style.setProperty('--c', 'var(' + (el.dataset.fbCol || '--muted') + ')'); s.textContent = el.dataset.fbTxt || '?'; el.replaceWith(s); };
+const portrait=(g,cls='')=>{ const n=typeof g==='string'?g:g.d, camp=typeof g==='string'?'':g.camp, src=imgOf(g), ini=esc(n.replace(/^(SP|CO|40Y)·/,'')[0]||'?'), col=CAMPCOL[camp]||'--muted';
+  return src?`<img class="portrait ${cls}" src="${src}" alt="${esc(n)}" loading="lazy" referrerpolicy="no-referrer" data-fb-cls="portrait fb ${cls}" data-fb-col="${col}" data-fb-txt="${ini}" onerror="portraitFb(this)">`
+            :`<span class="portrait fb ${cls}" style="--c:var(${col})">${ini}</span>`; };
 
 const LEARN_STD = Object.keys(T).filter(n => T[n].learn);
 const LEARN_EXT = Object.keys(T).filter(n => T[n].learn || T[n].ty==='兵種' || T[n].ty==='陣法' || T[n].kind==='事件戰法');
@@ -888,7 +891,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
   const mk = (tp, side, idx) => ({tp, side, i:idx, name:tp.name, hp:hp0 ? hp0[side][idx] : (tp.hp0||HP), hm:(tp.hp0||HP), st:{...tp.st}, e:tp.eff,
     xgTo:0, ambTo:0, hitTo:0, insTo:0, poiTo:0, jj:[], xz:[], dots:[], tac:tp.tac.map(n=>({n, r:T[n], prepared:false})),
     stun:0, disarm:0, silence:0, confuse:0, weak:0, noheal:0, taunt:null, once:false,
-    bk:tp.eff.bk, mf:tp.mf||1, bd:tp.bd||{}, shield:0, acUp:0, tk2:0, tkAll:0, tkUp:0, dm:{tong:0,zhi:0}, ygzq:tp.eff.bk.has('一鼓作氣')?30:0, fj:0, pr:0, fxT:0, pz:0, lj:0, cs:0, ljl:[], dgl:[], xnl:[], sdl:[], drl:[], kuiTo:0, xb:0, xbQ:[], jf:false, qm:0, cm:[], imm:{}, qg:null, ccX:0, cdX:0, wwsq:false, ytx:false, yx:false, zbB:0, zbS:0,
+    bk:tp.eff.bk, mf:tp.mf||1, bd:tp.bd||{}, shield:0, acUp:0, tk2:0, tkAll:0, tkUp:0, dm:{tong:0,zhi:0}, ygzq:tp.eff.bk.has('一鼓作氣')?30:0, fj:0, pr:0, fxT:0, pz:0, lj:0, cs:0, ljl:[], dgl:[], xnl:[], sdl:[], drl:[], kuiTo:0, xb:0, xbQ:[], jf:false, wd:hp0?Math.max(0,((tp.hp0||HP)-hp0[side][idx]))*.45:0, jx:[], jxV:0, qm:0, cm:[], imm:{}, qg:null, ccX:0, cdX:0, wwsq:false, ytx:false, yx:false, zbB:0, zbS:0,
     main: tp.st.wu>=tp.st.zhi?'blade':'strat'});
   const units = [A.map((t,i)=>mk(t,0,i)), B.map((t,i)=>mk(t,1,i))];
   /* 指揮／被動戰法嘅隊伍效果（資料入面冇數值，靠文字手動補）：扶危定傾、解煩衛、威武並昭、傲睨王侯 */
@@ -910,7 +913,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
     if(ad.name==='藤甲禦敵') units[sd].forEach(u=>{ u.tkAll = ad.max?.12:.08; });
     if(ad.name==='疾戰突襲') units[sd].forEach(u=>{ u.tkUp = ad.max?.10:.25; });
     if(ad.name==='上將威名') units[sd].forEach(u=>{ if(u.tp.star<=4){ const k=1+(ad.max?.20:.10); u.st={wu:u.st.wu*k,zhi:u.st.zhi*k,tong:u.st.tong*k,su:u.st.su*k}; } });
-    if(ad.name==='紅顏惑心') units[sd].forEach(u=>{ if(u.tp.bn==='呂布') u.tac.forEach(tc=>{ if(tc.n==='天下無雙'){ tc.r=T['無雙飛將']; tc.rb=.10; } }); });
+    if(ad.name==='紅顏惑心') units[sd].forEach(u=>{ if(u.tp.bn==='呂布') u.tac.forEach(tc=>{ if(tc.n==='天下無雙'){ tc.r=T['無雙飛將']; tc.rb=0; } }); });   // 無雙飛將基礎55%，出奇制勝第2回合起+30% → 85%（唔再額外+10%）
     if(ad.name==='威震河朔') units[sd].forEach(u=>{ if(u.tp.bn==='文醜') u.st={...u.st,wu:u.st.wu+30,su:u.st.su+30}; });
   });
   let ctx = '', aid = 0, crit = false, inPre = false;
@@ -928,7 +931,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
   const S = (u,k) => u.st[k] + (rnd<=2 ? u.e.e[k] : 0) - (u.dm[k]||0);
   const pickN = (arr, n) => { const a = arr.slice(), out = []; n = Math.min(Math.round(n)||1, a.length); while(out.length<n){ out.push(a.splice(Math.floor(rng()*a.length),1)[0]); } return out; };
   const foesOf = u => { if(u.confuse>0 && !SIM.CF0) return alive(0).concat(alive(1)).filter(x=>x!==u); const f = alive(1-u.side); if(u.taunt && u.taunt.hp>0) return [u.taunt]; return f; };
-  const SKIPR = new Set(['錦帆軍','精·錦帆軍','經天緯地','臨危救主','精·象兵','象兵','機鑒先識','暫避其鋒','五謀臣']);
+  const SKIPR = new Set(['錦帆軍','精·錦帆軍','經天緯地','臨危救主','精·象兵','象兵','機鑑先識','暫避其鋒','五謀臣']);
   const naC = [0,0];
   const drSum = u => { let r_ = 0; for(const e of u.drl) if(e.to>=rnd) r_ += e.v; return Math.min(r_, .9); };   // 「造成傷害降低」類效果（相加）
   function onNA(u, t){ onNA1(u, t); onNA2(u, t); }
@@ -936,17 +939,19 @@ function simulate1(A, B, rng, rec, LOG, hp0){
     const ly = units[u.side].find(x=>x.hp>0 && hasT(x,'臨危救主')); if(!ly) return;
     if(++naC[u.side] % 2) return;
     if(rng() >= Math.min(.95, .5*statF(ly,'su'))) return;
-    const lw = alive(u.side).reduce((a,b)=> a.hp/HP<=b.hp/HP?a:b), save = ctx; setCtx(ly,'臨危救主');
-    healRaw(ly, lw, .85*Math.max(S(ly,'wu'),S(ly,'zhi'))*SIM.KH);
-    lw.sdl.push({to:rnd, v:.1434*statF(ly,'su')}); ctx = save;
+    const al = alive(u.side), lw = al.reduce((a,b)=> a.hp/HP<=b.hp/HP?a:b), save = ctx; setCtx(ly,'臨危救主');
+    healRaw(ly, al[Math.floor(rng()*al.length)], .85*Math.max(S(ly,'wu'),S(ly,'zhi'))*SIM.KH);   // 治療我軍單體（隨機）；減傷先係兵力最低者
+    lw.sdl.push({to:rnd, v:.12*statF(ly,'su')}); ctx = save;   // 謀略傷害降低12%（受速度影響）
   }
   function onNA2(u, t){
-    if(SIM.X14) return;   // 錦帆軍（部隊全體普攻觸發）：機率令目標潰逃（64% 持續傷害2回合）；已潰逃→兵刃傷害並按傷害量 30% 治療我軍兵力最低者
-    const hd = units[u.side].find(x=>x.hp>0 && (hasT(x,'精·錦帆軍')||hasT(x,'錦帆軍')));
-    if(!hd || t.hp<=0) return;
+    if(SIM.X14) return;   // 錦帆軍（部隊全體普攻觸發，突擊判定之後）：機率令目標潰逃（64%，受觸發者武力影響，2回合）；已潰逃→兵刃傷害（精版勇武+20%）並按傷害量30%治療（精版救護：兵力最低者；普通版：普攻者自身）
+    const hd = units[u.side].find(x=>hasT(x,'精·錦帆軍')||hasT(x,'錦帆軍'));   // 兵種效果攜帶者陣亡仍然存在
+    if(!hd || t.hp<=0 || u.hp<=0) return;
     const jing = hasT(hd,'精·錦帆軍'), nm = jing ? '精·錦帆軍' : '錦帆軍', save = ctx;
-    if(t.kuiTo>=rnd){ setCtx(u, nm); const hb = t.hp; dmg(u, t, jing?130:110, 'blade'); const d = Math.max(0, hb - Math.max(t.hp,0)); if(d>0){ const lw = alive(u.side).reduce((a,b)=> a.hp<=b.hp?a:b); healRaw(hd, lw, d*.3); } }
-    else if(rng() < (SIM.JP!=null ? SIM.JP : (jing ? .5 : .45))){ setCtx(hd, nm); addDot(hd, t, 64, 'blade', 2, '潰逃'); t.kuiTo = rnd+1; }
+    if(t.kuiTo>=rnd){ setCtx(u, nm); const hb = t.hp; dmg(u, t, jing?132:110, 'blade'); const d = Math.max(0, hb - Math.max(t.hp,0)); if(d>0){ const tg = jing ? alive(u.side).reduce((a,b)=> a.hp<=b.hp?a:b) : u; healRaw(hd, tg, d*.3); } }
+    else { let pr = jing ? .5 : .45;   // 精版神射：45%+5%
+      if(hd.tp.name==='甘寧'){ const hk = ['wu','zhi','tong','su'].reduce((a,k)=> S(hd,k)>S(hd,a)?k:a,'wu'); pr = Math.min(.95, pr*statF(hd,hk)); }   // 甘寧統領：觸發機率受最高屬性影響
+      if(rng() < (SIM.JP!=null ? SIM.JP : pr)){ setCtx(u, nm); addDot(u, t, 64, 'blade', 2, '潰逃'); t.kuiTo = rnd+1; } }   // 潰逃傷害按觸發者（普攻者）屬性
     ctx = save;
   }
   const sumL = (L,k) => { let x=0; for(const e of L) if((e.from||0)<=rnd && e.to>=rnd) x += e[k||'v']; return x; };
@@ -992,7 +997,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
     if(t.sdl.length && dt!=='blade'){ let r_ = 0; for(const e of t.sdl) if(e.to>=rnd) r_ += e.v; if(r_>0) bm *= 1-Math.min(.65,r_); }
     if(t.sb && t.sb.to>=rnd && dt==='blade') bm *= 1-t.sb.v;
     if(t.sc && t.sc.to>=rnd && dt!=='blade') bm *= 1-t.sc.v;
-    if(u.jf && (t.dots.length>0 || t.weak>0)) bm *= 1.10;   // 精·錦帆軍：對持續性狀態武將增傷
+    if(u.jf && t.dots.some(d=>d.left>0)) bm *= 1.10;   // 精·錦帆軍：對持續性狀態武將增傷
     if(u.lj>0) bm *= 1.03;
     bm *= u.mf;
     const cc = u.cs*.045 + (u.ccX||0) + (dt!=='blade' ? (u.qm||0) : 0) + (ub.has('將威')?.025:0) + (dt==='blade'?(u.bd.ccB||0):(u.bd.ccS||0));
@@ -1023,11 +1028,11 @@ function simulate1(A, B, rng, rec, LOG, hp0){
     if(dt!=='blade' && t.zbS) bm *= 1-t.zbS;
     let tf = troopF(u,t); if(tf>1 && tb.has('勇毅')) tf *= .85;
     let v = Math.max(0,pct)/100 * Math.max(0,core) * Math.max(.1, 1 + u.e.dealt/100 + (ub.has('出奇制勝')?-.5:0) + (ub.has('善戰')?.005*(u.sz||0):0) - (u.weak>0?.25:0) - drSum(u)) * (dt==='pt'?1:Math.max(tk,.3)) * (dt==='pt'?1:tf) * (dt==='pt'?1:bm) * (.9+.2*rng()); v = Math.max(0,v);
-    if(rnd<=2 && t!==u){ const g = units[t.side].find(x=>x!==t && x.hp>0 && x.bk.has('嚴陣以待')); if(g){ g.hp -= v*.15; v *= .85; } }
+    if(rnd<=2 && t!==u){ const g = units[t.side].find(x=>x!==t && x.hp>0 && x.bk.has('嚴陣以待')); if(g){ const sh=Math.min(v*.15,Math.max(g.hp,0)); g.hp -= sh; g.wd=(g.wd||0)+sh*.9; v *= .85; } }
     if(t.weak>0 && !SIM.X2) v *= 1.25;   // 虛弱：受到傷害 +25%（傲睨王侯破綻集齊）
-    if(t.jx>0 && v > .06*HP){ v *= .6; t.jx--; }   // 警戒
+    t.jx = (t.jx||[]).filter(e=>e>=rnd); if(t.jx.length && v > Math.max(100,.06*t.hm)){ v *= 1-Math.min(.9,t.jxV||.4); t.jx.shift(); }   // 警戒：傷害超過最大兵力6%（最低100）時降低40%（受智力影響，上限90%）並消耗1次
     if(t.xb && t.hp>0){ const dly = v*.5; v -= dly; t.xbQ.push({amt:dly*t.xb, from:rnd+1, rem:3}); }   // 象兵：50% 傷害延後 3 回合結算，結算傷害打折
-    const hb = t.hp; t.hp -= v;
+    const hb = t.hp; t.hp -= v; t.wd = (t.wd||0) + Math.min(v,Math.max(hb,0))*.9;   // 傷兵：損失兵力90%成為傷兵，治療只能補傷兵
     if(STAT && !hp0 && u.side===0){ const vv = Math.min(v, Math.max(hb,0)); STAT.d[u.i][Math.min(Math.max(rnd,1),TT)-1] += vv; const key = ctx==='普通攻擊' ? u.name+'普攻' : ctx; STAT.sk[key] = (STAT.sk[key]||0) + vv; }
     if(kind==='na' && AO[u.side] && t.hp>0 && t.po<5){   // 傲睨王侯：普攻觸發破綻，每個破綻 −3% 四圍；5 個（15 個平分 3 人）→ 虛弱 1 回合
       t.po++; for(const k in t.st) t.st[k] *= .97;
@@ -1040,9 +1045,10 @@ function simulate1(A, B, rng, rec, LOG, hp0){
       const bonus = j.src.tac.some(tc=>tc.n==='才辯機捷') ? 1.3 : 1;
       if(j.pct!=null) healRaw(j.src, t, v*j.pct*bonus); else heal(j.src, t, j.rate*bonus);
     }
-    if(ub.has('久戰') && u.hp>0 && u.noheal<=0) u.hp = Math.min(SIM.X7?10000:u.hm, u.hp + v*.03);
-    if(dt!=='blade' && u.bd.xin && u.hp>0 && u.noheal<=0) u.hp = Math.min(SIM.X7?10000:u.hm, u.hp + v*u.bd.xin);
-    if(u.hp>0 && u.noheal<=0 && t!==u){ const L = dt==='blade' ? sumL(u.dgl) : sumL(u.xnl); if(L>0){ const rx = dt==='blade' && units[u.side].some(x=>x.hp>0 && x.bk.has('樂善好施') && x.tp.eqn!==undefined) ? (SIM.X8?1:2.17) : 1; u.hp = Math.min(SIM.X7?10000:u.hm, u.hp + Math.min(v,Math.max(hb,0))*L*rx); } }   // 倒戈治療由甘寧施出，仁心 +130% 約六成機率；倒戈（兵刃）／攻心（謀略）：按傷害吸血
+    const selfHeal = amt => { if(u.hp<=0 || u.noheal>0 || amt<=0) return; const a = SIM.X7 ? amt : Math.min(amt, u.wd||0, Math.max(0,u.hm-u.hp)); u.hp = Math.min(SIM.X7?10000:u.hm, u.hp + a); u.wd = Math.max(0,(u.wd||0)-a); };
+    if(ub.has('久戰')) selfHeal(v*.03);
+    if(dt!=='blade' && u.bd.xin) selfHeal(v*u.bd.xin);
+    if(t!==u){ const L = dt==='blade' ? sumL(u.dgl) : sumL(u.xnl); if(L>0){ const rx = dt==='blade' && units[u.side].some(x=>x.hp>0 && x.bk.has('樂善好施') && x.tp.eqn!==undefined) ? (SIM.X8?1:2.17) : 1; selfHeal(Math.min(v,Math.max(hb,0))*L*rx); } }   // 倒戈治療由甘寧施出，仁心 +130% 約六成機率；倒戈（兵刃）／攻心（謀略）：按傷害吸血
     if(u.wwsq && (dt==='blade'||dt==='strat')){ const k = dt==='blade'?'wu':'zhi'; u.ww = u.ww||{wu:0,zhi:0}; if(u.ww[k]<5){ u.ww[k]++; u.dm[k] = (u.dm[k]||0) - 30; if(u.ww[k]===5) (k==='wu'?u.dgl:u.xnl).push({to:99,v:.10}); } }   // 文武雙全
     if(LOG) lg('d',u,{ts:t.side,ti:t.i,v:Math.round(Math.min(v,Math.max(hb,0))),hp:Math.max(0,Math.round(t.hp)),kill:t.hp<=0&&hb>0,crit,dt});
     if(t.hp>0 && tb.has('三軍之眾') && rnd>=2 && rnd<=4 && rng()<(SIM.SJ!=null?SIM.SJ:1)) heal(t, t, 25);
@@ -1053,14 +1059,14 @@ function simulate1(A, B, rng, rec, LOG, hp0){
     let v = pct/100 * S(u,'zhi') * SIM.KH * (1+u.e.hd/100) * (1+t.e.hr/100);
     if(u.bk.has('樂善好施')){ const pc = u.cs*.045 + (u.bk.has('將威')?.025:0); if(pc>0 && rng()<pc) v *= 2; }
     if(t.hp<=0){ if(STAT && !hp0 && u.side===0 && t.side===0) STAT.ht += v; return; }   // 對住已陣亡嘅人：治療浪費（計入理論治療量）
-    const hb = t.hp; t.hp = Math.min(SIM.X7?10000:t.hm, t.hp+v);
+    const hb = t.hp, cap = SIM.X7 ? v : Math.min(v, t.wd||0); t.hp = Math.min(SIM.X7?10000:t.hm, t.hp+cap); t.wd = Math.max(0,(t.wd||0)-(t.hp-hb));   // 治療只能補傷兵（損失90%）
     if(STAT && !hp0 && u.side===0 && t.side===0){ STAT.ht += v; const a = t.hp-hb; STAT.ha += a; STAT.hc[u.i][Math.min(Math.max(rnd,1),TT)-1] += a; }
     if(LOG) lg('h',u,{ts:t.side,ti:t.i,v:Math.round(t.hp-hb),hp:Math.round(t.hp)});
   }
   function healRaw(u, t, v){   // 按固定數值治療（例如傷害量嘅 28%）
     if(t.noheal>0) return; v *= (1+u.e.hd/100) * (1+t.e.hr/100);
     if(t.hp<=0){ if(STAT && !hp0 && u.side===0 && t.side===0) STAT.ht += v; return; }
-    const hb = t.hp; t.hp = Math.min(SIM.X7?10000:t.hm, t.hp+v);
+    const hb = t.hp, cap = SIM.X7 ? v : Math.min(v, t.wd||0); t.hp = Math.min(SIM.X7?10000:t.hm, t.hp+cap); t.wd = Math.max(0,(t.wd||0)-(t.hp-hb));
     if(STAT && !hp0 && u.side===0 && t.side===0){ STAT.ht += v; const a = t.hp-hb; STAT.ha += a; STAT.hc[u.i][Math.min(Math.max(rnd,1),TT)-1] += a; }
     if(LOG) lg('h',u,{ts:t.side,ti:t.i,v:Math.round(t.hp-hb),hp:Math.round(t.hp)});
   }
@@ -1094,7 +1100,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
         if(bad.length){ const y = bad.includes(t) ? t : bad[0]; y.stun=y.confuse=y.disarm=y.silence=y.weak=y.noheal=0; } }
     }
   }
-  const addDot = (u,t,v,dt,n,tag) => { if(u.tac.some(tc=>tc.n==='才辯機捷')) v *= 1.9; const key = ctx+'|'+dt+'|'+u.side+u.i+(tag||''); t.dots = t.dots.filter(d=>d.key!==key); t.dots.push({key, name:ctx, src:u, v, dt, left:n, from:rnd}); };
+  const addDot = (u,t,v,dt,n,tag) => { if(u.tac.some(tc=>tc.n==='才辯機捷')) v *= 1.9; const key = tag==='潰逃' ? '潰逃|'+u.side : ctx+'|'+dt+'|'+u.side+u.i+(tag||''); t.dots = t.dots.filter(d=>d.key!==key); t.dots.push({key, name:ctx, src:u, v, dt, left:n, from:rnd}); };
   function entries(u, rec, mode){
     // mode 'cast'：主動/突擊每次發動；'round'：指揮/被動每回合
     const sdk = ({'武力':'wu','智力':'zhi','統率':'tong','速度':'su'})[rec.sd];
@@ -1126,7 +1132,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
     const n = tc.n.replace('拓·','');
     if(tc.r.ty==='主動' || tc.r.ty==='突擊'){   // 經天緯地：我軍全體發動主動／突擊戰法時，持有者70%機率對敵單體謀略攻擊100%；自身觸發有50%令我軍群體（2人）獲攻心
       const h = units[u.side].find(x=>x.hp>0 && hasT(x,'經天緯地'));
-      if(h && !SIM.X13 && rng() < (SIM.X12?.5:.7)){ const fo = foesOf(h); if(fo.length){ const sv = ctx, kv = kind; setCtx(h,'經天緯地'); kind = 'ac'; dmg(h, fo[Math.floor(rng()*fo.length)], 100, 'strat'); kind = kv; ctx = sv;
+      if(h && !SIM.X13 && rng() < (SIM.X12?.5:Math.min(.95,.7*statF(h,'zhi')))){ const fo = foesOf(h); if(fo.length){ const sv = ctx, kv = kind; setCtx(h,'經天緯地'); kind = 'ac'; dmg(h, fo[Math.floor(rng()*fo.length)], 100, 'strat'); kind = kv; ctx = sv;
         if(h===u && rng() < .5){ const ot = alive(u.side).filter(a=>a!==h).sort(()=>rng()-.5).slice(0,2); ot.forEach(a=>{ if(a.xnl.filter(e=>e.tag==='jt' && e.to>=rnd).length < 3) a.xnl.push({to:rnd+1, v:h.i===0?.20:.10, tag:'jt'}); }); } } }
     }
     if(n==='摧鋒斷刃'){ const fo = foesOf(u).filter(x=>S(x,'wu')<S(u,'wu')); if(fo.length){ const x = fo[Math.floor(rng()*fo.length)]; x.drl.push({to:rnd, v:.499}); } }   // 目標武力較低→其造成傷害降低（持續1回合）
@@ -1195,7 +1201,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
   }
   function act(u){
     if(u.hp<=0) return;
-    if(u.xbQ && u.xbQ.length){ for(const q of u.xbQ) if(q.from<=rnd && q.rem>0){ u.hp -= q.amt/3; q.rem--; } u.xbQ = u.xbQ.filter(q=>q.rem>0); if(u.hp<=0){ u.hp = 0; return; } }
+    if(u.xbQ && u.xbQ.length){ for(const q of u.xbQ) if(q.from<=rnd && q.rem>0){ const dly=Math.min(q.amt/3,Math.max(u.hp,0)); u.hp -= dly; u.wd=(u.wd||0)+dly*.9; q.rem--; } u.xbQ = u.xbQ.filter(q=>q.rem>0); if(u.hp<=0){ u.hp = 0; return; } }
     if(u.bk.size){
       u.yx = u.bk.has('掩虛') && alive(u.side).every(x=>x.hp>=u.hp);
       if(u.bk.has('占卜')){ if(rng()<.5){ u.zbB=.06; u.zbS=0; } else { u.zbS=.06; u.zbB=0; } }
@@ -1231,15 +1237,15 @@ function simulate1(A, B, rng, rec, LOG, hp0){
       if(fo.length){
         const t = fo[Math.floor(rng()*fo.length)];
         setCtx(u, '普通攻擊'); kind = 'na'; dmg(u, t, 100, 'blade'); kind = '';
-        onNA(u, t); setCtx(u, '普通攻擊');
+        onNA1(u, t); setCtx(u, '普通攻擊');   // 錦帆軍喺突擊戰法判定之後先判定（見下方）
         if(u.bk.has('勝而益強') && rng()<.4) heal(u,u,65);
         if(t.fj>0 && t.hp>0){ setCtx(t, '反擊'); kind = 'cn'; dmg(t, u, 24, 'blade'); kind = ''; setCtx(u, '特技'); }
         if(t.hp>0 && u.hp>0) for(const c of t.cm){ if((c.from||0)<=rnd && c.to>=rnd && rng()<c.p){ setCtx(t, '反擊'); kind = 'cn'; dmg(t, u, c.pct, 'blade'); kind = ''; setCtx(u, '特技'); break; } }   // 後發制人／氣凌三軍／青州兵／夢中弒臣
         if(u.qg && u.qg.to>=rnd && rng()<u.qg.p){ setCtx(u, '群攻'); for(const x of foesOf(u)) if(x!==t && x.hp>0 && u.hp>0) dmg(u, x, u.qg.pct, 'blade'); setCtx(u, '普通攻擊'); }   // 群攻：同時攻擊其餘敵軍
         if(u.ytx && rng()<.45) u.qg = {to:rnd+1, pct:52, p:1};   // 引弦力戰
         if(u.e.ls) heal(u,u,u.e.ls);
-        if(u.e.fn){ const v=u.e.fn*S(u,'su')*.5; t.hp -= v; lg('d',u,{ts:t.side,ti:t.i,v:Math.round(v),hp:Math.max(0,Math.round(t.hp)),dt:'blade'}); }
-        if(u.e.fo && !u.once){ u.once=true; const v=u.e.fo*S(u,'su')*.5; t.hp -= v; lg('d',u,{ts:t.side,ti:t.i,v:Math.round(v),hp:Math.max(0,Math.round(t.hp)),dt:'blade'}); }
+        if(u.e.fn){ const v=u.e.fn*S(u,'su')*.5; t.wd=(t.wd||0)+Math.min(v,Math.max(t.hp,0))*.9; t.hp -= v; lg('d',u,{ts:t.side,ti:t.i,v:Math.round(v),hp:Math.max(0,Math.round(t.hp)),dt:'blade'}); }
+        if(u.e.fo && !u.once){ u.once=true; const v=u.e.fo*S(u,'su')*.5; t.wd=(t.wd||0)+Math.min(v,Math.max(t.hp,0))*.9; t.hp -= v; lg('d',u,{ts:t.side,ti:t.i,v:Math.round(v),hp:Math.max(0,Math.round(t.hp)),dt:'blade'}); }
         if(u.e.co && rng()<u.e.co[1]) status(t,u.e.co[0],u.e.co[2],u);
         for(const tc of u.tac){
           if(tc.r.ty!=='突擊') continue;
@@ -1248,6 +1254,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
             cast(u, tc);
           }
         }
+        onNA2(u, t); setCtx(u, '普通攻擊');
       }
     }
     fin(u);
@@ -1264,6 +1271,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
   inPre = false;
   const endAt = ((A.adv&&A.adv.name==='疾戰突襲')||(B.adv&&B.adv.name==='疾戰突襲')) ? 4 : (units[0].concat(units[1]).some(u=>u.tac.some(tc=>tc.n==='精·象兵')) ? 7 : TT);
   for(rnd=1; rnd<=endAt; rnd++){
+    if(rnd>1) for(const u of units[0].concat(units[1])) u.wd = (u.wd||0)*.9;   // 傷兵每回合10%死亡，治療上限隨之下降
     if(rnd>1) for(const u of units[0].concat(units[1])){
       if(u.hp<=0 || !u.dots.length) continue;
       for(const d of u.dots){ if(u.hp<=0) break; if(d.left<=0 || d.from>=rnd) continue; d.left--; const v = d.v*(d.src.bk.has('遠謀')?1.06:1)*(u.bk.has('錘煉')?.9:1); setCtx(d.src, d.name); inDot = true; dmg(d.src, u, v, d.dt); if(u.hp>0 && u.tj && /火|焚|灼|燒/.test(d.name+' '+(d.key||''))){ setCtx(u,'藤甲兵・灼燒損失'); dmg(u,u,u.tjRate,'pt'); } inDot = false; }
@@ -1302,7 +1310,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
           if(has('精·象兵')) al.forEach(a=>{ a.xb = .5; });
           else if(has('象兵')) al.forEach(a=>{ a.xb = a.xb || .8; });
           if(has('精·錦帆軍')){ al.forEach(a=>{ a.jf = true; }); if(u.tp.name==='甘寧') al.forEach(a=>{ if(a!==u) a.ccX += .06; }); }
-          if(has('暫避其鋒')){ const hz = al.reduce((x,y)=>S(y,'zhi')>S(x,'zhi')?y:x), hw = al.reduce((x,y)=>S(y,'wu')>S(x,'wu')?y:x); const r_ = Math.min(.8, .40 + S(u,'zhi')/1200); hz.sb = {to:3,v:r_}; hw.sc = {to:3,v:r_}; }   // 前3回合：智力最高者受兵刃傷害↓、武力最高者受謀略傷害↓（實戰 −70.6%）
+          if(has('暫避其鋒')){ const hz = al.reduce((x,y)=>S(y,'zhi')>S(x,'zhi')?y:x), hw = al.reduce((x,y)=>S(y,'wu')>S(x,'wu')?y:x); const r_ = Math.min(.9, .40*statF(u,'zhi')); hz.sb = {to:3,v:r_}; hw.sc = {to:3,v:r_}; }   // 40%（受智力影響），免傷上限90%   // 前3回合：智力最高者受兵刃傷害↓、武力最高者受謀略傷害↓
           if(has('五謀臣')) al.forEach(a=>{ a.qm += .045; a.xgTo = Math.max(a.xgTo, 3); });
           if(has('神射')) u.ljl.push({to:99,p:1});
           if(has('裸衣血戰')){ u.ljl.push({to:3,p:.9}); u.dgl.push({to:3,v:.10}); }
@@ -1312,7 +1320,6 @@ function simulate1(A, B, rng, rec, LOG, hp0){
           if(has('虎踞鷹揚')) u.imm['繳械'] = 99;
           if(has('死戰不退')) u.imm['混亂'] = 99;
           if(!SIM.X3 && (u.tp.eqn||[]).includes('靈動')) u.shield += 1;   // 靈動：首回合獲 1 次抵禦
-          if(has('機鑒先識') && !SIM.X4) al.forEach(a=>{ a.jx = 2; });   // 警戒（2 次）：受到超過 6% 兵力嘅單次傷害時減 40%
           if(has('錦帆百翎')){ u.ccX += .5; u.cdX += .3; if(u.i===0) al.forEach(a=>{ if(a!==u){ a.ccX += .1; a.cdX += .15; a.dgl.push({to:99,v:.15}); } }); }
           if(has('文武雙全')) u.wwsq = true;
           if(has('國之楨干')) al.forEach(a=>{ a.dgl.push({to:99,v:.10}); a.xnl.push({to:99,v:.10}); });
@@ -1321,6 +1328,10 @@ function simulate1(A, B, rng, rec, LOG, hp0){
           if(has('氣凌三軍')) u.cm.push({to:99,pct:u.i===1?74:52,p:1});
           if(has('青州兵')) (al.length>2 ? al.slice().sort(()=>rng()-.5).slice(0,2) : al).forEach(a=>{ a.cm.push({to:2,pct:72,p:1}); });
           if(has('夢中弒臣')) u.cm.push({from:3,to:99,pct:150,p:.5});
+        }
+        if(has('機鑑先識') && !SIM.X4){   // 警戒：準備回合群體(2-3人)2次；隨後每回合42%（受智力影響）群體(2-3人)1次；持續3回合，最多4次；減傷40%（受智力影響）
+          const grant = cnt => { const tg = al.length>2 ? pickN(al, 2+Math.floor(rng()*2)) : al; tg.forEach(a=>{ a.jxV = Math.min(.9,.4*statF(u,'zhi')); a.jx = (a.jx||[]).filter(e=>e>=rnd); for(let i=0;i<cnt && a.jx.length<4;i++) a.jx.push(rnd+2); }); };
+          if(rnd===1) grant(2); else if(rng() < Math.min(.95,.42*statF(u,'zhi'))) grant(1);
         }
         if(has('酒池肉林')) al.forEach(a=>{ a.dgl.push({to:99,v:.04}); a.dm.wu = (a.dm.wu||0) - 10; });
         if(has('忠勇義烈') && rng()<.6) u.dgl.push({to:rnd,v:.28});
