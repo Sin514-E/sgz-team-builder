@@ -274,6 +274,17 @@ h1{text-align:center;font-size:22px;color:#f1e7c8;letter-spacing:.12em;padding:1
 .rpsvg{width:100%;height:auto;display:block}
 .rpleg{display:flex;gap:16px;flex-wrap:wrap;justify-content:center;font-size:13px;font-weight:600;margin-top:6px}
 .rpleg i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.gc-traits{display:flex;gap:4px;flex-wrap:wrap;min-height:24px}
+.gc-traits span{flex:1;text-align:center;background:#e3d9bd;border:1px solid #c9b98d;color:#5a4a2a;font:700 12px var(--font-body);padding:3px 2px;border-radius:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-traits span.none{color:#a99a78;background:#e9e2cf}
+.season{font:700 15px var(--font-body);color:#7a6a4a}.season b{color:#e8892a}
+.rep-actions{display:flex;gap:10px;justify-content:center;margin:14px 0 2px;flex-wrap:wrap}
+.rep-actions button{appearance:none;border:2px solid #f2e3b8;color:#fff;font:800 18px var(--font-display);letter-spacing:.1em;padding:10px 34px;cursor:pointer;clip-path:polygon(6% 0,94% 0,100% 100%,0 100%);box-shadow:0 3px 0 #0005}
+.rep-actions .rs{background:linear-gradient(#8f72c9,#5a3d9a)}
+.rep-actions .dt{background:linear-gradient(#5f8fd0,#2f5f9e)}
+.rptop{display:grid;grid-template-columns:1.15fr .85fr;align-items:start}
+.rptbl th{color:#e8892a}.rptbl td:first-child{text-align:left;padding-left:10px}
+.gm-detail[hidden]{display:none}
 .rptitle{text-align:center;font:800 17px var(--font-body);margin:10px 0 2px;color:#2e3846}
 #e-add{border-radius:10px}
 .advbar{display:flex;justify-content:center;margin-bottom:2px}.advpill{width:min(420px,100%);justify-content:space-between}
@@ -312,7 +323,13 @@ h1{text-align:center;font-size:22px;color:#f1e7c8;letter-spacing:.12em;padding:1
   .advpill{font-size:16px}
   .gm-rep{padding:6px 8px 12px}.gm-rep h2{font-size:20px}
   .rpbar{grid-template-columns:64px 1fr 28px}
-  .rptop{gap:8px}.rptop > div{flex:1 1 150px}
+  .rptop{gap:6px;grid-template-columns:1.1fr .9fr}
+  .rpbar{grid-template-columns:52px 1fr 24px;gap:4px;font-size:12px;margin:5px 0}
+  .rpbar i{height:11px}
+  .rptbl th,.rptbl td{font-size:11.5px;padding:5px 2px}.rptbl td:first-child{padding-left:5px}
+  .gc-traits span{font-size:10px;padding:2px 1px}
+  .rep-actions button{font-size:15px;padding:9px 20px;flex:1}
+  .season{font-size:13px}
 }
 </style>
 
@@ -1529,7 +1546,7 @@ function reportHTML(tpl, a, r, comb){
   const rows = a.rows.slice().sort((x,y)=>y.ratio-x.ratio), f1 = v => v>=100?'99+':v.toFixed(1);
   const tbl = (t,l)=>`<table class="rptbl"><tr><th>${t}</th><th>兵力交換比</th></tr>${l.map(x=>`<tr><td>${esc(x.name)}</td><td>${f1(x.ratio)}</td></tr>`).join('')}</table>`;
   const sm = simScore(a), K = a.cats, pc = v => Math.round(v*100)+'%';
-  const head = `<div><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2>綜合評分 <span class="rptier">${tier} <small>(${s10.toFixed(2)})</small></span></h2><span class="hint">${grade(comb)}　綜合分 ${comb.toFixed(1)} = 實戰 ${sm.toFixed(1)} × 70% + 靜態 ${r.score.toFixed(1)} × 30%</span></div>
+  const head = `<div><div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><h2>綜合評分 <span class="rptier">${tier} <small>(${s10.toFixed(2)})</small></span></h2><span class="season">｜ 賽季 <b>PK賽季</b></span><span class="hint">${grade(comb)}　綜合分 ${comb.toFixed(1)} = 實戰 ${sm.toFixed(1)} × 70% + 靜態 ${r.score.toFixed(1)} × 30%</span></div>
     <div class="hint" style="margin:2px 0 4px"><b>${[r.main,...[0,1,2].filter(i=>i!==r.main)].map(i=>esc(r.team[i].d)).join('、')}</b>　統御 ${r.cost}/${CFG.cap} · ${esc(r.campTxt)}</div>
     <div class="hint" style="margin:0 0 6px">對全部對手：勝 ${pc(K.win)} · 優平 ${pc(K.up)} · 劣平 ${pc(K.down)} · 敗 ${pc(K.lose)}　｜　靜態：屬性 ${Math.round(r.statS*100)} · 戰法 ${Math.round(r.tactS*100)} · 均衡 ${Math.round(r.balS*100)} · 陣營 ${Math.round(r.campS*100)}</div>
     <div class="rptop"><div>${bars.map(([n,v])=>`<div class="rpbar"><span>${n}</span><i><u style="width:${Math.round(v)}%;background:${bc(v)}"></u></i><em style="color:${bc(v)}">${Math.round(v)}</em></div>`).join('')}</div>
@@ -1548,7 +1565,8 @@ function reportHTML(tpl, a, r, comb){
     <div style="flex:1 1 180px"><div class="rptitle">武將控制能力</div>${rpPie(st.cu.map((v,i)=>({v:v||0.0001,c:cols[i]})))}${rpLegend(names.map((n,i)=>({n,c:cols[i]})))}</div></div></div>`;
   const healR = st.healR, hmax = Math.max(100,Math.ceil(Math.max(...healR.flat())/200)*200);
   const healH = `<div><h2>回復分析</h2><div class="rpbox"><span>理論治療量：<b style="color:#2f6fd6">${Math.round(st.ht)}</b></span><span>實際治療量：<b style="color:#d49a22">${Math.round(st.ha)}</b></span><span>治療有效率：<b style="color:#e8532a">${(st.ha/Math.max(st.ht,1)).toFixed(2)}</b></span></div><div class="rptitle">治療曲線</div>${rpLines(healR.map((v,i)=>({v,c:cols[i]})), hmax)}${rpLegend(names.map((n,i)=>({n,c:cols[i]})))}</div>`;
-  return head+radar+out+share+ctrlH+healH;
+  const acts = `<div class="rep-actions"><button type="button" class="rs" data-rescore>★ 重新評分</button><button type="button" class="dt" data-detail aria-expanded="false">詳細報告</button></div>`;
+  return head+acts+`<div class="gm-detail" hidden>${radar+out+share+ctrlH+healH}</div>`;
 }
 
 let LAST_AN = null;
@@ -1921,7 +1939,7 @@ $('e-slots').innerHTML = [0,1,2].map(i=>`<div class="slotcard gc" data-i="${i}">
   ${gcTac(i,'a')}${gcTac(i,'b')}
   <button type="button" class="pickbtn gc-bk" id="e-bkb${i}"></button>
   <div class="gc-apt" id="e-aptb${i}"></div>
-  <div class="gc-stats" id="e-stb${i}"></div>
+  <div class="gc-stats" id="e-stb${i}"></div><div class="gc-traits" id="e-trt${i}"></div>
   <div class="gc-meta"><span class="ginfo" id="e-info${i}"></span><span class="ginfo" id="e-pt${i}"></span></div>
   <div class="four" id="e-c${i}" hidden>${['武','智','統','速'].map(k=>`<label>${k}<input type="number" id="e-c${i}${k}" min="0" value="0"></label>`).join('')}</div>
   <details class="gc-more"><summary>特技裝備</summary><div class="eqs">${SLOTS.map((s,j)=>`<label>${s}特技<select id="e-q${i}${j}">${eqOptions(s,null)}</select></label>`).join('')}</div></details>
@@ -1971,11 +1989,11 @@ function pickBooks(i){
 function syncPick(){
   [0,1,2].forEach(i=>{ const bb=$('e-bkb'+i); if(!bb) return; const v=[0,1,2].map(j=>$('e-bk'+i+j).value);
     const ty=bkType(v[0])||bkType(v[1])||bkType(v[2]);
-    bb.textContent = v.some(Boolean) ? `${ty}｜${v[0]?bkTag(v[0]):'（無大兵書）'}＋${[v[1],v[2]].filter(Boolean).map(bkTag).join('、')||'（無小兵書）'}` : '（點擊揀兵書）'; bb.classList.toggle('empty',!v.some(Boolean)); });
+    bb.textContent = v.some(Boolean) ? v.filter(Boolean).join(' ') : '（點擊揀兵書）'; bb.title = v.some(Boolean)?`${ty}兵書：${v.filter(Boolean).map(bkTag).join('、')}`:'揀兵書'; bb.classList.toggle('empty',!v.some(Boolean)); });
   [0,1,2].forEach(i=>{ const v=$('e-g'+i).value, g=find(v), b=$('e-gb'+i);
     b.textContent = g ? g.d : '（點擊揀武將）'; b.classList.toggle('empty',!g); });
   TACIDS.forEach(([i,x])=>{ const v=$(`e-t${i}${x}`).value, t=T[v], b=$(`e-tb${i}${x}`);
-    b.textContent = t ? `${v}｜${t.ty}${(t.ty==='主動'||t.ty==='突擊')?' '+Math.round(t.rate*100)+'%':''}${TROOP_ONLY[v]?' 〔'+limText(v)+'〕':''}` : '（自動配）'; b.classList.toggle('empty',!t); });
+    b.textContent = t ? v : '（自動配）'; b.title = t?`${v}｜${t.ty}${(t.ty==='主動'||t.ty==='突擊')?' '+Math.round(t.rate*100)+'%':''}${TROOP_ONLY[v]?' 〔'+limText(v)+'〕':''}`:'揀戰法'; b.classList.toggle('empty',!t); });
   [0,1,2].forEach(i=>{ if($('e-pic'+i)) drawGC(i); });
 }
 /* 挑選彈窗：搜尋 + 分類標籤 + 卡片格，仿遊戲嘅武將庫 / 戰法庫 */
@@ -2088,6 +2106,8 @@ function drawGC(i){
   }).join('');
   $('e-stb'+i).innerHTML=`<div class="g4">${rows}</div><div class="g2"><button type="button" data-p="自訂" aria-pressed="${p==='自訂'}">自訂分配</button><button type="button" data-p="無" aria-pressed="${p==='無'}">不加點</button></div>`;
   $('e-c'+i).hidden = p!=='自訂';
+  const trt=$('e-trt'+i); if(trt){ const eqs=[0,1,2,3].map(j=>($('e-q'+i+j)||{}).value).filter(Boolean);
+    trt.innerHTML = eqs.length?eqs.map(n=>`<span title="裝備特技">${esc(n)}</span>`).join(''):'<span class="none">未揀特技（撳下面「特技裝備」）</span>'; }
 }
 function fire(el){ el.dispatchEvent(new Event('change')); }
 $('e-slots').addEventListener('click',e=>{
@@ -2101,7 +2121,7 @@ $('e-slots').addEventListener('click',e=>{
   else if(t=e.target.closest('#e-dzb'+i)){ const c=$('e-d'+i); if(!c.disabled){ c.checked=!c.checked; fire(c); } }
   else if(t=e.target.closest('#e-dyb'+i)){ const c=$('e-m'+i); c.checked=!c.checked; fire(c); }
 });
-[0,1,2].forEach(i=>{ ['e-a','e-p'].forEach(id=>$(id+i).addEventListener('change',()=>drawGC(i))); ['a','b'].forEach(x=>{}); [...'武智統速'].forEach(k=>$('e-c'+i+k).addEventListener('input',()=>drawGC(i))); });
+[0,1,2].forEach(i=>{ ['e-a','e-p'].forEach(id=>$(id+i).addEventListener('change',()=>drawGC(i))); [0,1,2,3].forEach(j=>{ const q=$('e-q'+i+j); if(q) q.addEventListener('change',()=>drawGC(i)); }); ['a','b'].forEach(x=>{}); [...'武智統速'].forEach(k=>$('e-c'+i+k).addEventListener('input',()=>drawGC(i))); });
 function drawTr(){
   const cur=$('e-tr').value;
   $('e-trrow').innerHTML=[['槍','槍兵'],['騎','騎兵'],['弓','弓兵'],['盾','盾兵'],['械','器械']].map(([k,l])=>`<button type="button" class="dia" data-tr="${k}" aria-pressed="${cur===k}" aria-label="${l}"><span>${l}</span></button>`).join('')+'<button type="button" class="trx" data-red>一鍵滿紅</button>';
@@ -2274,7 +2294,11 @@ async function runEditor(fill){
   }catch(e){ $('status').innerHTML=`<span class="err">${esc(e.message)}</span>`; }
 }
 $('e-go').onclick = ()=>runEditor(false);
-$('out').addEventListener('click', e=>{ const b = e.target.closest('[data-replay]'); if(b && lastTpl) openReplay(lastTpl, +b.dataset.replay); });
+$('out').addEventListener('click', e=>{
+  if(e.target.closest('[data-rescore]')){ runEditor(false); return; }
+  const dt=e.target.closest('[data-detail]');
+  if(dt){ const d=dt.closest('.gm-rep')?.querySelector('.gm-detail'); if(d){ d.hidden=!d.hidden; dt.setAttribute('aria-expanded',String(!d.hidden)); dt.textContent=d.hidden?'詳細報告':'收起報告'; if(!d.hidden) d.scrollIntoView&&d.scrollIntoView({behavior:'smooth',block:'start'}); } return; }
+  const b = e.target.closest('[data-replay]'); if(b && lastTpl) openReplay(lastTpl, +b.dataset.replay); });
 document.addEventListener('click', e=>{ const cp=e.target.closest('.gc-pic .cp'); if(!cp) return; const m=/e-pic(\d)/.exec(cp.parentElement.id||''); if(!m) return; const i=+m[1]; const g=find($('e-g'+i).value); if(!g) return;
   if(CAMP_OVR[i] && CAMP_OVR[i].n===g.d) delete CAMP_OVR[i]; else if(g.camp!=='群') CAMP_OVR[i]={n:g.d,c:'群'}; drawGC(i); });
 $('e-replay').onclick = ()=>{
