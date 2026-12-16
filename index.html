@@ -316,7 +316,7 @@ h1{text-align:center;font-size:22px;color:#f1e7c8;letter-spacing:.12em;padding:1
 
 <div class="wrap">
   <h1>三國志戰略版 配將評分</h1>
-  <p class="sub">非官方粉絲工具，與遊戲開發／發行商無關。武將圖片熱連結自公開遊戲圖片來源，版權屬原權利人；模擬結果只供參考。</p>
+  <p class="sub">非官方粉絲工具，與遊戲開發／發行商無關。武將圖片熱連結自公開遊戲圖片來源，版權屬原權利人；模擬結果只供參考。傷害假設：基礎傷害跟兵力（log）＋攻守屬性差，兵刃/謀略保底一致；適性 S/A/B/C＝120/100/85/70%，未知適性當 A；兵種克制槍克騎、騎克盾、盾克弓、弓克槍（約 ±15%）；同陣營只有主將四圍 +10%，仙人四圍 +30%；增傷區下限 −90%。</p>
   <p class="sub">武將 250 人（含兵種適性） · 戰法 400 隻 · 裝備特技 90 種 · 資料擷取日期 2026-11-04（初始屬性）</p>
 
   <div class="tabs" role="tablist">
@@ -791,10 +791,10 @@ function autoEqTeam(gens){
   }
   return out;
 }
-const aptMult = g => { if(AUTO_TR){ return APT[aptOf(g,AUTO_TR)] || APT.S; } const m = ['槍','騎','弓','盾'].map(t=>APT[aptOf(g,t)]||0); return Math.max(...m) || APT.S; };
+const aptMult = g => { if(AUTO_TR){ return APT[aptOf(g,AUTO_TR)] || APT.A; } const m = ['槍','騎','弓','盾'].map(t=>APT[aptOf(g,t)]||0); return Math.max(...m) || APT.A; };
 function bestTroop(gs){
   let best='槍', bs=-1;
-  for(const t of ['槍','騎','弓','盾']){ const sc = gs.reduce((a,g)=>a+(APT[aptOf(g,t)]||APT.S),0); if(sc>bs+1e-9){ bs=sc; best=t; } }
+  for(const t of ['槍','騎','弓','盾']){ const sc = gs.reduce((a,g)=>a+(APT[aptOf(g,t)]||APT.A),0); if(sc>bs+1e-9){ bs=sc; best=t; } }
   return best;
 }
 /* 緣份（資料由用家提供，只有魏、蜀；吳、群未有）：任選 need 位同隊即生效 */
@@ -839,7 +839,7 @@ function natBonus(tpl){
   if(CFG.natOn===false) return tpl;
   const real = tpl.filter(t=>t.camp!=='漢').map(t=>t.camp);
   if(!real.length || !real.every(c=>c===real[0])) return tpl;
-  tpl.forEach(t=>{ for(const k in t.st) t.st[k] *= 1.1; t.nat = true; });
+  for(const k in tpl[0].st) tpl[0].st[k] *= 1.1; tpl[0].nat = true;   // 同陣營：只有主將四圍 +10%
   return tpl;
 }
 function template(spec, points=ptsFor(spec.g)){
@@ -852,15 +852,16 @@ function template(spec, points=ptsFor(spec.g)){
     if(f.hsr) eff.hsr=f.hsr; if(f.co) eff.co=f.co; if(f.cr) eff.cr.push(...f.cr);
   }
   const tac = ((b.inn&&T[b.inn])?[b.inn]:[]).concat((spec.t||[]).filter(n=>T[n]));
-  const am = APT[spec.apt] || APT.S;
+  const am = APT[spec.apt] || APT.A;
   const st = {wu:b['武力']*am,zhi:b['智力']*am,tong:b['統率']*am,su:b['速度']*am};
+  if(['左慈','于吉','張角','華佗'].includes(b.b)) for(const k in st) st[k] *= 1.3;   // 仙人：準備階段四圍 +30%
   if(eff.bk.has('蠻勇非勇')) st.zhi += st.wu*.16;
   if(eff.bk.has('速戰')) st.su += 24;
   if(eff.bk.has('統軍')) st.tong += 20;
   if(eff.bk.has('審時度勢')){ st.wu *= .3; st.zhi *= .3; }
   if([...eff.bk].some(n=>bkType(n)==='用間')){ const rd = spec.red==null ? 5 : spec.red; eff.dealt += 2*rd; eff.hd += 2*rd; eff.tk += 2*rd; }
   const base0 = {wu:b['武力'],zhi:b['智力'],tong:b['統率'],su:b['速度']}, eqn = (spec.eq||[]).filter(n=>EQBY[n]&&eqOK(EQBY[n],spec.g));
-  return {hp0:spec.hp||0, name:b.d, bn:b.b, camp:b.camp, star:b.star, apt:spec.apt||'S', am, base:base0, eqn, bkn:[...eff.bk], st, eff, tac, inn:b.inn};
+  return {hp0:spec.hp||0, name:b.d, bn:b.b, camp:b.camp, star:b.star, apt:spec.apt||'A', am, base:base0, eqn, bkn:[...eff.bk], st, eff, tac, inn:b.inn};
 }
 /* 打完 8 回合未分勝負（雙方主將都未死）→ 所有戰法／狀態／回合數重新開始，只係兵力延續；最多 3 輪，然後比兵力 */
 function simulate(A, B, rng, rec, LOG){
@@ -915,7 +916,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
   const snap = () => ({k:'end', r:rnd, hp:units.map(sd=>sd.map(x=>Math.max(0,Math.round(x.hp)))), st:units.map(sd=>sd.map(x=>{ const o={}; if(x.stun>0)o['震懾']=x.stun; if(x.confuse>0)o['混亂']=x.confuse; if(x.disarm>0)o['繳械']=x.disarm; if(x.silence>0)o['計窮']=x.silence; if(x.weak>0)o['虛弱']=x.weak; if(x.noheal>0)o['禁療']=x.noheal; return o; }))});
   const alive = s => units[s].filter(u=>u.hp>0);
   const over = () => !alive(0).length || !alive(1).length || units[0][0].hp<=0 || units[1][0].hp<=0;
-  const COUNTER = {'槍':'騎','騎':'弓','弓':'盾','盾':'槍'};
+  const COUNTER = {'槍':'騎','騎':'盾','盾':'弓','弓':'槍'};   // 槍克騎、騎克盾、盾克弓、弓克槍
   const troopF = (u,t) => { const a=u.tp.tr, b=t.tp.tr; if(!a||!b) return 1; return COUNTER[a]===b ? 1.15 : COUNTER[b]===a ? 0.85 : 1; };
   const statF = (u,k) => { const v = S(u,k); return v>=100 ? Math.min(2.5, 1+(v-100)*0.00285) : Math.max(.3, 1+(v-100)*0.00285); };
   let rnd = 1, kind = '';
@@ -967,7 +968,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
       const hp_ = Math.max(101, Math.min(u.hp, 10000)), L = 1.6;
       const def_ = dt==='pt' ? 0 : dt==='blade' ? S(t,'tong') : S(t,'zhi');
       const x2 = Math.ceil(L*A_ - L*def_), x1 = Math.ceil(100*(Math.log2(hp_)-9));
-      const fl_ = dt==='blade' ? 0 : (SIM.SF!=null?SIM.SF:150);   // 謀略傷害底值（實戰：智力 92 嘅當鋒摧決仍有約 100，高過底值 90 推算）
+      const fl_ = 0;   // 保底傷害只同兵力有關，兵刃/謀略一致（唔再俾謀略額外 150 底值）
       core = hp_>=5000 ? .9*(100 + Math.max(fl_, x1+x2))
            : hp_>2000 ? .9*(hp_/50 + Math.max(0, x1+x2))
            : .9*(hp_/50 + Math.max(0, hp_/10 + x2));
@@ -1018,7 +1019,7 @@ function simulate1(A, B, rng, rec, LOG, hp0){
     if(dt==='blade' && t.zbB) bm *= 1-t.zbB;
     if(dt!=='blade' && t.zbS) bm *= 1-t.zbS;
     let tf = troopF(u,t); if(tf>1 && tb.has('勇毅')) tf *= .85;
-    let v = Math.max(0,pct)/100 * Math.max(0,core) * Math.max(0, 1 + u.e.dealt/100 + (ub.has('出奇制勝')?-.5:0) + (ub.has('善戰')?.005*(u.sz||0):0) - (u.weak>0?.25:0) - drSum(u)) * (dt==='pt'?1:Math.max(tk,.3)) * (dt==='pt'?1:tf) * (dt==='pt'?1:bm) * (.9+.2*rng()); v = Math.max(0,v);
+    let v = Math.max(0,pct)/100 * Math.max(0,core) * Math.max(.1, 1 + u.e.dealt/100 + (ub.has('出奇制勝')?-.5:0) + (ub.has('善戰')?.005*(u.sz||0):0) - (u.weak>0?.25:0) - drSum(u)) * (dt==='pt'?1:Math.max(tk,.3)) * (dt==='pt'?1:tf) * (dt==='pt'?1:bm) * (.9+.2*rng()); v = Math.max(0,v);
     if(rnd<=2 && t!==u){ const g = units[t.side].find(x=>x!==t && x.hp>0 && x.bk.has('嚴陣以待')); if(g){ g.hp -= v*.15; v *= .85; } }
     if(t.weak>0 && !SIM.X2) v *= 1.25;   // 虛弱：受到傷害 +25%（傲睨王侯破綻集齊）
     if(t.jx>0 && v > .06*HP){ v *= .6; t.jx--; }   // 警戒
@@ -1375,7 +1376,7 @@ function duel(A, B, n, seed){
 /* ───────── 對手陣容 ───────── */
 function specFromMeta(m){
   const autoE = autoEqTeam(m.m.map(x=>find(x.g)));   // 敵方冇設定裝備特技 → 自動配最高（專屬優先），測試我哋隊嘅上限
-  return m.m.map((x,k)=>({g:find(x.g), pts:x.c?'自訂':x.pt, custom:x.c||null, t:x.t.filter(n=>T[n]&&n!==find(x.g).inn), apt:x.a||'S', bk:x.bk||[], eq:(x.eq&&x.eq.length)?x.eq:autoE[k], points:x.p!=null?x.p:Math.floor(CFG.level/10)*10+OPP_RED*10+OPP_BONUS}));
+  return m.m.map((x,k)=>({g:find(x.g), pts:x.c?'自訂':x.pt, custom:x.c||null, t:x.t.filter(n=>T[n]&&n!==find(x.g).inn), apt:x.a||aptOf(find(x.g),m.tr)||'A', bk:x.bk||[], eq:(x.eq&&x.eq.length)?x.eq:autoE[k], points:x.p!=null?x.p:Math.floor(CFG.level/10)*10+OPP_RED*10+OPP_BONUS}));
 }
 const NEW_OPPS = [{"n": "皇馬槍", "src": "截圖", "m": [{"g": "SP·馬超", "pt": "武", "p": 120, "t": ["當鋒摧決", "摧鋒斷刃"], "eq": [], "bk": ["援其必攻", "速戰", "掩虛"]}, {"g": "許攸", "pt": "智", "p": 110, "t": ["解煩衛", "臨危救主"], "eq": [], "bk": ["守勢", "防備"]}, {"g": "SP·皇甫嵩（群）", "pt": "統", "p": 120, "t": ["草船借箭", "乘敵不虞"], "eq": [], "bk": ["妙算", "占卜"]}]}, {"n": "虎踞皇馬", "src": "截圖", "m": [{"g": "SP·馬超", "pt": "武", "p": 120, "t": ["虎踞鷹揚", "摧鋒斷刃"], "eq": [], "bk": ["援其必攻", "速戰", "掩虛"]}, {"g": "許攸", "pt": "智", "p": 110, "t": ["解煩衛", "臨危救主"], "eq": [], "bk": ["守勢", "防備"]}, {"g": "SP·皇甫嵩（群）", "pt": "統", "p": 120, "t": ["草船借箭", "萬軍奪帥"], "eq": [], "bk": []}]}, {"n": "周瑜吳槍", "src": "截圖", "m": [{"g": "周瑜", "pt": "智", "p": 120, "t": ["奪魂挾魄", "風助火勢"], "eq": [], "bk": ["奇正相生", "文韜", "執銳"]}, {"g": "呂蒙", "c": {"智": 110, "速": 10}, "p": 120, "t": ["當鋒摧決", "眾志成城"], "eq": [], "bk": ["奇正相生", "文韜", "藏刀"]}, {"g": "程普", "pt": "統", "p": 110, "t": ["草船借箭", "白毦兵"], "eq": [], "bk": ["守勢", "防備"]}]}, {"n": "關關張", "src": "截圖", "m": [{"g": "關羽", "pt": "武", "p": 120, "t": ["箕形陣", "威謀靡亢"], "eq": [], "bk": ["鬼謀", "合變"]}, {"g": "關銀屏", "pt": "武", "p": 120, "t": ["橫掃千軍", "盛氣凌敵"], "eq": [], "bk": ["以治擊亂", "將威", "神機"]}, {"g": "張飛", "pt": "武", "p": 120, "t": ["疾風驟雨", "大戟士"], "eq": [], "bk": ["以治擊亂", "將威", "神機"]}]}, {"n": "關妹等風", "src": "截圖", "m": [{"g": "姜維", "pt": "智", "p": 120, "t": ["奪魂挾魄", "上兵伐謀"], "eq": [], "bk": ["蠻勇非勇", "文韜", "執銳"]}, {"g": "劉備", "pt": "智", "p": 100, "t": ["鋒矢陣", "刮骨療毒"], "eq": [], "bk": ["援其必攻", "掩虛", "勵軍"]}, {"g": "關銀屏", "pt": "統", "p": 120, "t": ["飛熊軍", "草船借箭"], "eq": [], "bk": ["臨敵不亂", "速戰", "百戰"]}]}, {"n": "孫權吳騎", "src": "截圖", "m": [{"g": "孫權", "pt": "武", "p": 100, "t": ["一騎當千", "百騎劫營"], "eq": [], "bk": ["一鼓作氣", "勝戰", "執銳"]}, {"g": "凌統", "pt": "速", "p": 120, "t": ["裸衣血戰", "當鋒摧決"], "eq": [], "bk": ["勝而益強", "勝戰", "執銳"]}, {"g": "周泰", "pt": "統", "p": 120, "t": ["鋒矢陣", "虎豹騎"], "eq": [], "bk": ["守而有道", "防備", "守勢"]}]}, {"n": "吳騎", "src": "截圖", "m": [{"g": "周泰", "pt": "統", "p": 120, "t": ["西涼鐵騎", "盛氣凌敵"], "eq": [], "bk": ["勵軍", "掩虛"]}, {"g": "凌統", "c": {"武": 20, "速": 100}, "p": 120, "t": ["破軍威勝", "橫掃千軍"], "eq": [], "bk": ["以治擊亂", "將威", "鬼謀"]}, {"g": "孫尚香", "c": {"武": 110, "速": 10}, "p": 120, "t": ["裸衣血戰", "百騎劫營"], "eq": [], "bk": ["勝而益強", "勝戰", "執銳"]}]}, {"n": "趙雲等風", "src": "截圖", "m": [{"g": "姜維", "pt": "智", "p": 120, "t": ["奪魂挾魄", "上兵伐謀"], "eq": [], "bk": ["蠻勇非勇", "文韜", "執銳"]}, {"g": "劉備", "pt": "智", "p": 100, "t": ["鋒矢陣", "飛熊軍"], "eq": [], "bk": ["援其必攻", "掩虛", "速戰"]}, {"g": "趙雲", "pt": "統", "p": 110, "t": ["草船借箭", "威謀靡亢"], "eq": [], "bk": []}]}, {"n": "北伐槍", "src": "截圖", "m": [{"g": "SP·諸葛亮", "c": {"智": 115, "速": 5}, "p": 120, "t": ["知己知彼", "草船借箭"], "eq": [], "bk": ["援其必攻", "掩虛", "速戰"]}, {"g": "關興", "pt": "武", "p": 120, "t": ["千里走單騎", "文武雙全"], "eq": [], "bk": ["鬼謀", "將威"]}, {"g": "張苞", "c": {"武": 115, "統": 5}, "p": 120, "t": ["非攻制勝", "因利制權"], "eq": [], "bk": ["守勢", "防備"]}]}];
 const DEFAULT_OPPS = D.meta.filter(m=>!NEW_OPPS.some(n=>n.n===m.n)).map(m=>({n:m.n, src:m.src, m:m.m})).concat(NEW_OPPS);
@@ -1798,7 +1799,7 @@ async function build(pool, must, top, maxRep, shortlist, onProg, useDuel){
     const base = buf[i][1];
     const trT = AUTO_TR || bestTroop(base);
     const eqT = AUTO_EQ ? autoEqTeam(base) : base.map(()=>[]);
-    const built = base.map((g,gi)=>{ const b = buildGeneral(g, autoPts(g), null, eqT[gi]); const am = (APT[aptOf(g,trT)]||APT.S)/APT.S; for(const k of ['武力','智力','統率','速度']) b[k] *= am; return b; });
+    const built = base.map((g,gi)=>{ const b = buildGeneral(g, autoPts(g), null, eqT[gi]); const am = (APT[aptOf(g,trT)]||APT.A)/APT.S; for(const k of ['武力','智力','統率','速度']) b[k] *= am; return b; });
     TROOP_CTX = trT;
     const r = bestForTeam(built);
     TROOP_CTX = '';
@@ -1811,9 +1812,9 @@ async function build(pool, must, top, maxRep, shortlist, onProg, useDuel){
     const cut = results.slice(0, Math.min(results.length, 90));
     for(let i=0;i<cut.length;i++){
       const r = cut[i];
-      const tpl0 = r.team.map((g,j)=>template({g:g.base, apt:aptOf(g.base,r.troop)||'S', pts:g.pts, custom:null, t:r.loadout[j], eq:g.eqs||[]}));
+      const tpl0 = r.team.map((g,j)=>template({g:g.base, apt:aptOf(g.base,r.troop)||'A', pts:g.pts, custom:null, t:r.loadout[j], eq:g.eqs||[]}));
       const tpl = applyOurs(teamBonus([tpl0[r.main], ...tpl0.filter((_,j)=>j!==r.main)]));
-      tpl.forEach(t=>{ t.tr = $('e-tr').value; });
+      tpl.forEach(t=>{ t.tr = r.troop; });
       r.duel = duelAll(tpl, 40);
       r.dw = r.duel.reduce((a,x)=>a+x.win,0)/r.duel.length;
       r.dm = r.dw + .25*r.duel.reduce((a,x)=>a+x.a-x.b,0)/r.duel.length;   // 勝率 + 兵力差，避免滿勝率並列
@@ -2324,7 +2325,7 @@ $('b-go').onclick = async ()=>{
     const {out,total} = await build(pool, must, +$('b-top').value, +$('b-rep').value, ownedTxt.trim()?300:260, setProg, useDuel);
     $('prog').hidden=true;
     $('status').textContent = `武將池 ${pool.length} 人，精算 ${total} 隊，用時 ${((performance.now()-t0)/1000).toFixed(1)} 秒${useDuel?'；排名按綜合分（動態勝率 70% + 靜態 30%）':'；排名按靜態分'}`;
-    $('out').insertAdjacentHTML('beforeend', out.length? out.map((r,i)=>card(r,i+1,(r.troop?` · 兵種${r.troop}（${r.team.map(g=>aptOf(g.base,r.troop)||'S').join('/')}）`:'')+(r.an?` · 綜合 ${r.comb.toFixed(1)}（動態 ${r.sim.toFixed(0)}／靜態 ${r.score.toFixed(0)}）· 勝${Math.round(r.an.cats.win*100)}% 優平${Math.round(r.an.cats.up*100)}%`:(r.dw!==undefined?` · 對打平均勝率 ${Math.round(r.dw*100)}%`:'')))).join('') : '<div class="hint err">冇符合統御上限嘅組合。</div>');
+    $('out').insertAdjacentHTML('beforeend', out.length? out.map((r,i)=>card(r,i+1,(r.troop?` · 兵種${r.troop}（${r.team.map(g=>aptOf(g.base,r.troop)||'A').join('/')}）`:'')+(r.an?` · 綜合 ${r.comb.toFixed(1)}（動態 ${r.sim.toFixed(0)}／靜態 ${r.score.toFixed(0)}）· 勝${Math.round(r.an.cats.win*100)}% 優平${Math.round(r.an.cats.up*100)}%`:(r.dw!==undefined?` · 對打平均勝率 ${Math.round(r.dw*100)}%`:'')))).join('') : '<div class="hint err">冇符合統御上限嘅組合。</div>');
   }catch(e){ $('prog').hidden=true; $('status').innerHTML=`<span class="err">${esc(e.message)}</span>`; }
   btn.disabled=false;
 };
