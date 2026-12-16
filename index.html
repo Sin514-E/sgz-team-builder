@@ -357,6 +357,7 @@ h1{text-align:center;font-size:22px;color:#f1e7c8;letter-spacing:.12em;padding:1
       <button class="btn ghost" id="e-io">匯出 / 匯入</button>
       <input id="e-oname" placeholder="對手名稱（可選）" style="width:150px"><button class="btn ghost" id="e-add">加入對手陣容</button>
     </div>
+    <div class="hint"><b>戰報錄入</b>　每行：戰法名 發動次數 殺敵數（例：經天緯地 3 5200）。撳評分後會同模擬分佈百分位比較，唔用單場調機率；新賽季改動未確認前唔好用舊賽季戰報調參數。<textarea id="e-report" placeholder="經天緯地 3 5200&#10;錦帆軍 0 8500" style="width:100%;min-height:56px;margin-top:6px"></textarea><div id="e-report-out"></div></div>
     <div class="hint">武將 / 戰法 / 裝備特技都可以自己揀；戰法留空會自動配最好嘅。點數 = 等級每 10 級 10 點（上限 50 級）+ 紅度每級 10 點（最多 5 紅）+ 典藏 10 點 + 動態 10 點（最多 120 點）；「全武 / 全智…」＝全部加落去，「自訂」可以自由分配（總和唔可以超過上限）。</div>
   </section>
 
@@ -1398,13 +1399,13 @@ function analyze(tpl, n){
   const TT = SIM.T, HPv = SIM.HP, key0 = tpl.map(t=>t.name).join();
   const cats = {win:0,up:0,down:0,lose:0}, rows = [], curve = tpl.map(()=>Array(TT).fill(0));
   const deaths = tpl.map(()=>0), remain = tpl.map(()=>0), deaths8 = tpl.map(()=>0), remain8 = tpl.map(()=>0), ones = [], one = tpl.map(()=>Array(TT).fill(0)); let cn = 0, sLa = 0, sLb = 0, er = 0;
-  STAT = {d:tpl.map(()=>Array(TT).fill(0)), sk:{}, ht:0, ha:0, hc:tpl.map(()=>Array(TT).fill(0)), ctrl:{}, cu:tpl.map(()=>0)};
+  STAT = {d:tpl.map(()=>Array(TT).fill(0)), sk:{}, battles:[], ht:0, ha:0, hc:tpl.map(()=>Array(TT).fill(0)), ctrl:{}, cu:tpl.map(()=>0)};
   try{
   opps.forEach((x,i)=>{
     const rng = mulberry(strHash(key0)+i*131+7);
     let la = 0, lb = 0; const c = {win:0,up:0,down:0,lose:0};
     for(let k=0;k<n;k++){
-      const rec = []; const r = simulate(tpl, x.tpl, rng, rec);
+      const rec = []; const sk0 = {...STAT.sk}; const r = simulate(tpl, x.tpl, rng, rec); { const bd={}; for(const kk in STAT.sk) bd[kk]=STAT.sk[kk]-(sk0[kk]||0); STAT.battles.push(bd); }
       la += 1-r.a; lb += 1-r.b; er += Math.min(TT, r.rounds);
       c[r.end==='win' ? 'win' : r.end==='lose' ? 'lose' : r.a>=r.b ? 'up' : 'down']++;
       const last = rec[rec.length-1] || tpl.map(()=>HPv);
@@ -1424,12 +1425,19 @@ function analyze(tpl, n){
   const per = tpl.map((t,u)=>({name:t.name, death:deaths[u]/cn, remain:remain[u]/cn, death8:deaths8[u]/cn, remain8:remain8[u]/cn}));
   const avgLoss = sLa/cn*3*HPv;
   const nz = o => { for(const k in o) o[k] /= cn; return o; };
-  const st = {dmgR: ST.d.map(a=>a.map(v=>v/cn)), healR: ST.hc.map(a=>a.map(v=>v/cn)), sk: nz(ST.sk), ht: ST.ht/cn, ha: ST.ha/cn, ctrl: nz(ST.ctrl), cu: ST.cu.map(v=>v/cn), endR: er/cn, lossF: sLa/cn, enemyLossF: sLb/cn};
+  const st = {dmgR: ST.d.map(a=>a.map(v=>v/cn)), healR: ST.hc.map(a=>a.map(v=>v/cn)), sk: nz(ST.sk), battles: ST.battles, ht: ST.ht/cn, ha: ST.ha/cn, ctrl: nz(ST.ctrl), cu: ST.cu.map(v=>v/cn), endR: er/cn, lossF: sLa/cn, enemyLossF: sLb/cn};
   const oneAvg = one.map(arr=>arr.map(v=>v/Math.max(ones.length,1)));
   return {cats, rows, curve, ones, oneAvg, per, avgLoss, wounded: avgLoss*0.2, ratio: sLb/Math.max(sLa,1e-6), st};
 }
 function analysisHTML(tpl, n, pre){
   const a = pre || analyze(tpl, n); if(!a) return '';
+  const reportHTML = (()=>{ try{ const txt = document.getElementById('e-report')?.value||''; const lines = txt.split(/\n+/).map(x=>x.trim()).filter(Boolean); if(!lines.length || !a.st.battles) return '';
+    const rows = lines.map(line=>{ const m = line.match(/^(\S+)\s+(\d+)\s+(\d+(?:\.\d+)?)$/); if(!m) return `<div>${esc(line)}：格式唔啱（戰法名 發動次數 殺敵數）</div>`;
+      const [,name,act,kills] = m; const vals = a.st.battles.map(b=>{ let v=0; for(const k in b) if(k.includes(name)||name.includes(k)) v+=b[k]; return v; }).sort((x,y)=>x-y);
+      const pct = Math.round(vals.filter(v=>v<=+kills).length/vals.length*100); const med = vals[Math.floor(vals.length/2)]||0;
+      const p25 = vals[Math.floor(vals.length*.25)]||0, p75 = vals[Math.floor(vals.length*.75)]||0;
+      return `<div>${esc(name)}：實戰發動 ${act} 次、殺敵 ${(+kills).toLocaleString()}；模擬中位 ${Math.round(med).toLocaleString()}（P25 ${Math.round(p25).toLocaleString()}–P75 ${Math.round(p75).toLocaleString()}），實戰約第 ${pct} 百分位</div>`; });
+    return `<div><h2>戰報對照</h2>${rows.join('')}<div class="hint">用分佈百分位判斷，唔用單場運氣調機率。</div></div>`; }catch(e){ return ''; } })();
   const pc = v => Math.round(v*100)+'%';
   const rows = a.rows.slice().sort((x,y)=>y.ratio-x.ratio);
   const fmt = v => v>=100 ? '99+' : v.toFixed(1);
@@ -1455,7 +1463,7 @@ function analysisHTML(tpl, n, pre){
   const curveBox = `<div style='${wrap}'><h2>\u6b66\u5c07\u8840\u7dda</h2><div class='hint' style='margin:4px 0 8px'>每隊敵人只揀 1 場（唔係幾百場平均），再將所有對手嘅單場血線平均；每回合完結時每個武將剩下嘅兵力。</div>${svg}<div style='margin-top:6px'>${legend}</div><details style='margin-top:10px'><summary style='cursor:pointer;font-weight:700'>逐隊單場血線（每隊敵人 1 場，會有起伏）</summary>${a.ones.map((o,k)=>`<div style='margin-top:10px'><div style='font-weight:700;margin-bottom:2px'>對 ${esc(o.name)}</div>${mkSvg(o.c,'o'+k)}</div>`).join('')}</details></div>`;
   const result = `<div style='${wrap}'><h2>\u7d50\u679c\u5206\u6790</h2><div style='display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-weight:700'><span style='color:var(--wei)'>\u52dd\u5229 ${pc(K.win)}</span><span style='color:var(--shu)'>\u512a\u5e73 ${pc(K.up)}</span><span style='color:var(--qun)'>\u52a3\u5e73 ${pc(K.down)}</span><span style='color:var(--wu)'>\u5931\u6557 ${pc(K.lose)}</span></div><div style='display:flex;height:10px;border-radius:5px;overflow:hidden;margin-top:8px'>${seg(K.win,'var(--wei)')}${seg(K.up,'var(--shu)')}${seg(K.down,'var(--qun)')}${seg(K.lose,'var(--wu)')}</div><div class='hint' style='margin-top:6px'>\u52dd\u5229\uff1d\u6253\u7206\u5c0d\u65b9\u4e3b\u5e33\uff1b\u5931\u6557\uff1d\u6211\u65b9\u4e3b\u5e33\u88ab\u6253\u7206\uff1b\u512a\u5e73\uff0f\u52a3\u5e73\uff1d8 \u56de\u5408\u5167\u96d9\u65b9\u4e3b\u5e33\u90fd\u5187\u6b7b\uff0c\u6309\u5269\u9918\u7e3d\u5175\u529b\u5206\u9818\u5148\uff0f\u843d\u5f8c\u3002\u5df2\u8a08\u6240\u6709\u73fe\u6709\u5c0d\u624b\u5e73\u5747\u3002</div></div>`;
   const counter = `<div style='${wrap}'><h2>\u514b\u5236\u5206\u6790</h2><div class='hint' style='margin:4px 0 10px'>\u968a\u4f0d \uff0f \u5175\u529b\u4ea4\u63db\u6bd4\uff08\u5c0d\u65b9\u640d\u5931 \u00f7 \u6211\u65b9\u640d\u5931\uff0c\u8d8a\u9ad8\u8d8a\u514b\u5236\u5c0d\u65b9\uff09</div><div style='display:flex;gap:16px;flex-wrap:wrap'>${box('\u512a\u52e2\u968a\u4f0d', rows.slice(0,3))}${box('\u52a3\u52e2\u968a\u4f0d', rows.slice(-3).reverse())}</div><div class='hint' style='margin:14px 0 6px'>\u5168\u90e8\u5c0d\u624b\uff08${rows.length} \u968a\uff09</div><div style='display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:4px'>${rows.map(line).join('')}</div></div>`;
-  return multi + curveBox + result + counter;
+  return multi + curveBox + result + counter + (reportHTML?`<div style='${wrap}'>${reportHTML}</div>`:'');
 }
 function duelAll(tpl, n, seedBase=1){
   return oppTemplates().map((x,i)=>({i, name:x.o.n, src:x.o.src, ...duel(tpl, x.tpl, n, strHash(tpl.map(t=>t.name).join())+i*7919+seedBase)}));
